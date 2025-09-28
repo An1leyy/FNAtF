@@ -6,7 +6,11 @@ set(CMAKE_CXX_STANDARD 11)
 set(SFML_DIR "${CMAKE_SOURCE_DIR}/lib/cmake/SFML")
 find_package(SFML REQUIRED COMPONENTS graphics window system audio)
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+    src/System.cpp
+    src/Game.cpp
+)
 
 target_link_libraries(${PROJECT_NAME}
     sfml-graphics
@@ -34,4 +38,14 @@ if(WIN32)
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
         )
     endforeach()
+
+    set(ICON_PATH "${CMAKE_SOURCE_DIR}/assets/icon.ico")
+    set(RC_PATH "${CMAKE_SOURCE_DIR}/assets/icon.rc")
+    
+    if(EXISTS ${ICON_PATH})
+        if(NOT EXISTS ${RC_PATH})
+            file(WRITE ${RC_PATH} "IDI_ICON1 ICON \"icon.ico\"\n")
+        endif()
+        target_sources(${PROJECT_NAME} PRIVATE ${RC_PATH})
+    endif()
 endif()
