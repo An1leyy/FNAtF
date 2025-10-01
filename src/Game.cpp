@@ -43,13 +43,12 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
 {
     if (_view % 5 == 0 && !_isAvailableToRotate)
     {
-        std::cout<<"A"<<std::endl;
         _timerStatus = false;
         _isAvailableToRotate = true;
         _timer.restart();
-        WT.wait(150);
+        WT.wait(200);
     }
-    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 20)
+    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 16)
     {
         switch (_side)
         {

@@ -19,6 +19,8 @@ int main()
     sf::RenderWindow window(sf::VideoMode(1920, 1080), "FNAtF");
     sf::Image icon;
     if (icon.loadFromFile("../assets/icon.png")) { window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr()); }
+    window.clear(sf::Color::Black);
+    window.display(); 
 
     window.setFramerateLimit(60);
 
