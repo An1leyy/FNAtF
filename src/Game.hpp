@@ -18,7 +18,7 @@ namespace FNAtF
     {
         private:
             bool _waitTimerStatus = false;
-            unsigned _waitTo;
+            unsigned _waitTo = 0;
             sf::Clock _waitTimer;
         public:
             void wait(unsigned time);
@@ -99,5 +99,66 @@ namespace FNAtF
             void left();
             void right();
             void draw(sf::RenderTarget& target);
+    };
+
+    class Camera
+    {
+        private:
+            const sf::Texture& _cam;
+            const sf::Texture& _camS;
+            const sf::Texture& _camB;
+            const sf::Texture& _camAS;
+            const sf::Texture& _camAB;
+            const sf::Texture& _camSB;
+            const sf::Texture& _camASB;
+        public:
+            Camera(const sf::Texture& cam, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
+            const sf::Texture& camSB, const sf::Texture& camASB);
+            const sf::Texture& getTexture();
+    };
+
+    class Monitor
+    {
+        private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/monitor0.png", "monitor1"},
+                {"../data/textures/monitor1.png", "monitor2"},
+                {"../data/textures/monitor2.png", "monitor3"},
+                {"../data/textures/monitor3.png", "monitor4"},
+                {"../data/textures/monitor4.png", "monitor5"},
+                {"../data/textures/connectionlost.png", "connection"},
+                {"../data/textures/cameraui1.png", "ui1"},
+                {"../data/textures/cameraui2.png", "ui2"},
+                {"../data/textures/cameraeffect.png", "effect"},
+                {"../data/textures/c1.png", "c1"},
+                {"../data/textures/c2.png", "c2"},
+                {"../data/textures/c3.png", "c3"},
+                {"../data/textures/c4.png", "c4"},
+                {"../data/textures/c5.png", "c5"},
+                {"../data/textures/c6.png", "c6"},
+                {"../data/textures/map2.png", "map"}
+            };
+            std::unordered_map<std::string, sf::Texture> _data;
+            std::vector<Camera*> _cams;
+            sf::Sprite _sprite;
+            sf::Sprite _ui1;
+            sf::Sprite _ui2;
+            sf::Sprite _camInfo;
+            sf::Sprite _map;
+            sf::Clock _timer;
+            bool _timerStatus = false;
+            bool _isUp = false;
+            bool _prevStatus = false;
+            unsigned _curCam = 1;
+            unsigned _monitorAnim = 0;
+        public:
+            Monitor();
+            void addCam(Camera* cam);
+            void draw(sf::RenderTarget& target);
+            void use();
+            void switchCam(unsigned num);
+            void update();
+            bool getStatus() const;
     };
 }

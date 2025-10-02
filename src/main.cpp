@@ -23,6 +23,7 @@ int main()
     window.display(); 
 
     window.setFramerateLimit(60);
+    window.setKeyRepeatEnabled(false);
 
     FNAtF::TexturesContainer textures;
     Position inGamePosition = menu;
@@ -44,6 +45,12 @@ int main()
 
     //Создание офиса
     FNAtF::Office office;
+
+    //Создание монитора и камер
+    FNAtF::Monitor monitor;
+    FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
+    textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"));
+    monitor.addCam(&camera1);
 
     while (window.isOpen())
     {
@@ -74,6 +81,9 @@ int main()
                         case sf::Keyboard::Escape:
                             window.close();
                             break;
+                        case sf::Keyboard::Space:
+                            if (inGamePosition == night) { monitor.use(); }
+                            break;
                     }
                     break;
             }
@@ -83,10 +93,10 @@ int main()
         bool isMousePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left);
 
         //Обработка нажатий в офисе
-        bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
-        bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
-        bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right);
-        bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left);
+        bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A) && !monitor.getStatus();
+        bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D) && !monitor.getStatus();
+        bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right) && !monitor.getStatus();
+        bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && !monitor.getStatus();
 
         window.clear(sf::Color::Black);
 
@@ -129,8 +139,13 @@ int main()
                 }
                 break;
             case night:
-                office.update(LeftPressed, RightPressed, APressed, DPressed);
-                office.draw(window);
+                // Ночь
+                {
+                    office.update(LeftPressed, RightPressed, APressed, DPressed);
+                    office.draw(window);
+                    monitor.update();
+                    monitor.draw(window);
+                }
                 break;
             case minigame:
                 

@@ -19,6 +19,10 @@ namespace FNAtF
                 {"../data/textures/menucontinue.png", "continue"},
                 {"../data/textures/menuquit.png", "quit"},
                 {"../data/textures/menuarrow.png", "menuArrow"},
+                {"../data/renders/cam1.png", "cam1"},
+                {"../data/renders/cam1snowman.png", "cam1snowman"},
+                {"../data/renders/cam1bear.png", "cam1bear"},
+                {"../data/renders/cam1snowmanbear.png", "cam1snowmanbear"}
             };
             std::unordered_map<std::string, sf::Texture> _data;
         public:

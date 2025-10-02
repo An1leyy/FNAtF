@@ -5,9 +5,9 @@ set(CMAKE_CXX_STANDARD 11)
 
 # Убрать консоль
 
-if(WIN32)
-    set(CMAKE_WIN32_EXECUTABLE TRUE)
-endif()
+# if(WIN32)
+#     set(CMAKE_WIN32_EXECUTABLE TRUE)
+# endif()
 
 set(SFML_DIR "${CMAKE_SOURCE_DIR}/lib/cmake/SFML")
 find_package(SFML REQUIRED COMPONENTS graphics window system audio)
