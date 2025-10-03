@@ -16,7 +16,8 @@ enum Position
 
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(1920, 1080), "FNAtF");
+    bool isWindowed = true;
+    sf::RenderWindow window(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Default);
     sf::Image icon;
     if (icon.loadFromFile("../assets/icon.png")) { window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr()); }
     window.clear(sf::Color::Black);
@@ -37,20 +38,47 @@ int main()
     sf::Sprite menuCredits(textures.getTexture("menuCredits"));
     menuCredits.setPosition(1599, 1002);
     sf::Sprite menuArrow(textures.getTexture("menuArrow"));
+    sf::Sprite menuWindow(textures.getTexture("windowMode"));
+    menuWindow.setPosition(1287, 0);
+
 
     // Создание кнопок
     FNAtF::Button newGameButton(textures.getTexture("newGame"), textures.getTexture("newGame"), textures.getTexture("newGame"), {220, 674});
     FNAtF::Button continueButton(textures.getTexture("continue"), textures.getTexture("continue"), textures.getTexture("continue"), {220, 760});
     FNAtF::Button quitButton(textures.getTexture("quit"), textures.getTexture("quit"), textures.getTexture("quit"), {220, 846});
+    FNAtF::Button cam1(textures.getTexture("camsign1"), textures.getTexture("camsign1un"), textures.getTexture("camsign1act"), {1676, 606});
+    FNAtF::Button cam2(textures.getTexture("camsign2"), textures.getTexture("camsign2un"), textures.getTexture("camsign2act"), {1634, 674});
+    FNAtF::Button cam3(textures.getTexture("camsign3"), textures.getTexture("camsign3un"), textures.getTexture("camsign3act"), {1674, 796});
+    FNAtF::Button cam4(textures.getTexture("camsign4"), textures.getTexture("camsign4un"), textures.getTexture("camsign4act"), {1677, 904});
+    FNAtF::Button cam5(textures.getTexture("camsign5"), textures.getTexture("camsign5un"), textures.getTexture("camsign5act"), {1503, 904});
+    FNAtF::Button cam6(textures.getTexture("camsign6"), textures.getTexture("camsign6un"), textures.getTexture("camsign6act"), {1548, 973});
 
     //Создание офиса
     FNAtF::Office office;
 
     //Создание монитора и камер
     FNAtF::Monitor monitor;
-    FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
+    FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
     textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"));
     monitor.addCam(&camera1);
+    FNAtF::Camera camera2(textures.getTexture("cam2"), textures.getTexture("cam2alert"), textures.getTexture("cam2snowman"), textures.getTexture("cam2bear"),
+    textures.getTexture("cam2alertsnowman"), textures.getTexture("cam2alertbear"), textures.getTexture("cam2snowmanbear"), textures.getTexture("cam2alertsnowmanbear"));
+    monitor.addCam(&camera2);
+    FNAtF::Camera camera3(textures.getTexture("cam3"), textures.getTexture("cam3alert"), textures.getTexture("cam3snowman"), textures.getTexture("cam3bear"),
+    textures.getTexture("cam3alertsnowman"), textures.getTexture("cam3alertbear"), textures.getTexture("cam3snowmanbear"), textures.getTexture("cam3alertsnowmanbear"));
+    monitor.addCam(&camera3);
+    FNAtF::Camera camera4(textures.getTexture("cam4"), textures.getTexture("cam4alert"), textures.getTexture("cam4snowman"), textures.getTexture("cam4bear"),
+    textures.getTexture("cam4alertsnowman"), textures.getTexture("cam4alertbear"), textures.getTexture("cam4snowmanbear"), textures.getTexture("cam4alertsnowmanbear"));
+    monitor.addCam(&camera4);
+    FNAtF::Camera camera5(textures.getTexture("cam5"), textures.getTexture("cam5alert"), textures.getTexture("cam5snowman"), textures.getTexture("cam5bear"),
+    textures.getTexture("cam5alertsnowman"), textures.getTexture("cam5alertbear"), textures.getTexture("cam5snowmanbear"), textures.getTexture("cam5alertsnowmanbear"));
+    monitor.addCam(&camera5);
+    FNAtF::Camera camera6(textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6bear"),
+    textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
+    monitor.addCam(&camera6);
+
+    unsigned currentNight = 0;
+    unsigned currentNightTime = 0;
 
     while (window.isOpen())
     {
@@ -58,16 +86,16 @@ int main()
         while (window.pollEvent(event))
         {
             //Обработка кнопок в меню
-            if (quitButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
-            {
-                window.close();
-                break;
-            }
-            if (newGameButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
-            {
-                inGamePosition = night;
-                break;
-            }
+            if (quitButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { window.close(); }
+            if (newGameButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { inGamePosition = night; }
+
+            // Обработка кнопок на мониторе
+            if (cam1.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(1); }
+            if (cam2.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(2); }
+            if (cam3.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(3); }
+            if (cam4.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(4); }
+            if (cam5.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(5); }
+            if (cam6.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(6); }
             
             //Обработка остального
             switch (event.type)
@@ -83,6 +111,20 @@ int main()
                             break;
                         case sf::Keyboard::Space:
                             if (inGamePosition == night) { monitor.use(); }
+                            break;
+                        case sf::Keyboard::F11:
+                            if (inGamePosition == menu)
+                            {
+                                window.close();
+                                // Смена режима окна
+                                if (isWindowed) { window.create(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Fullscreen); }
+                                else { window.create(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Default); }
+                                // Настройки
+                                window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
+                                window.setFramerateLimit(60);
+                                window.setKeyRepeatEnabled(false);
+                                isWindowed = !isWindowed;
+                            }
                             break;
                     }
                     break;
@@ -115,20 +157,21 @@ int main()
                     }
                     window.draw(menuLogo);
                     window.draw(menuCredits);
+                    window.draw(menuWindow);
                     newGameButton.update(mousePositon, isMousePressed);
                     continueButton.update(mousePositon, isMousePressed);
                     quitButton.update(mousePositon, isMousePressed);
-                    if (newGameButton.getStatus() == FNAtF::status::cursor)
+                    if (newGameButton.cursorStatus(mousePositon))
                     {
                         menuArrow.setPosition(105, 685);
                         window.draw(menuArrow);
                     }
-                    if (continueButton.getStatus() == FNAtF::status::cursor)
+                    if (continueButton.cursorStatus(mousePositon))
                     {
                         menuArrow.setPosition(105, 771);
                         window.draw(menuArrow);
                     }
-                    if (quitButton.getStatus() == FNAtF::status::cursor)
+                    if (quitButton.cursorStatus(mousePositon))
                     {
                         menuArrow.setPosition(105, 857);
                         window.draw(menuArrow);
@@ -144,7 +187,22 @@ int main()
                     office.update(LeftPressed, RightPressed, APressed, DPressed);
                     office.draw(window);
                     monitor.update();
-                    monitor.draw(window);
+                    monitor.draw(window, currentNight, currentNightTime);
+                    if (monitor.getStatus())
+                    {
+                        cam1.update(mousePositon, isMousePressed);
+                        cam1.draw(window);
+                        cam2.update(mousePositon, isMousePressed);
+                        cam2.draw(window);
+                        cam3.update(mousePositon, isMousePressed);
+                        cam3.draw(window);
+                        cam4.update(mousePositon, isMousePressed);
+                        cam4.draw(window);
+                        cam5.update(mousePositon, isMousePressed);
+                        cam5.draw(window);
+                        cam6.update(mousePositon, isMousePressed);
+                        cam6.draw(window);
+                    }
                 }
                 break;
             case minigame:

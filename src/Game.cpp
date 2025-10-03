@@ -84,12 +84,21 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
     if ((isRightPressed || isDPressed) && !WT.status()) { right(); }
 }
 
-FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
+FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
 const sf::Texture& camSB, const sf::Texture& camASB)
-: _cam(cam), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB) {}
+: _cam(cam), _camA(camA), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB) {}
 const sf::Texture& FNAtF::Camera::getTexture()
 {
     return _cam;
+}
+bool FNAtF::Camera::isWorking()
+{
+    if (WT.status()) { return _isWorking = false; }
+    return _isWorking = true;
+}
+void FNAtF::Camera::breakCam()
+{
+    WT.wait(100);
 }
 
 FNAtF::Monitor::Monitor()
@@ -100,12 +109,13 @@ FNAtF::Monitor::Monitor()
     }
     _ui1.setTexture(_data["ui1"]);
     _ui2.setTexture(_data["ui2"]);
+    _line.setTexture(_data["line"]);
 }
 void FNAtF::Monitor::addCam(FNAtF::Camera* cam)
 {
     _cams.push_back(cam);
 }
-void FNAtF::Monitor::draw(sf::RenderTarget& target)
+void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight, unsigned currentNightTime)
 {
     if (_timerStatus)
     {
@@ -124,14 +134,71 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target)
     {
         _sprite.setTexture(_cams[_curCam - 1]->getTexture());
         target.draw(_sprite);
+        if (_cams[_curCam - 1]->isWorking())
+        {
+            _noise.setTexture(_data["noise" + std::to_string(_curNoise)]);
+            target.draw(_noise);
+            target.draw(_line);
+        }
         target.draw(_ui1);
         target.draw(_ui2);
         _camInfo.setTexture(_data["c" + std::to_string(_curCam)]);
-        _camInfo.setPosition(90, 955);
+        _camInfo.setPosition(82, 952);
         target.draw(_camInfo);
         _map.setTexture(_data["map"]);
         _map.setPosition(1286, 535);
         target.draw(_map);
+        switch (currentNight)
+        {
+            case 0:
+            case 1:
+                _night.setTexture(_data["night1"]);
+                break;
+            case 2:
+                _night.setTexture(_data["night2"]);
+                break;
+            case 3:
+                _night.setTexture(_data["night3"]);
+                break;
+            case 4:
+                _night.setTexture(_data["night4"]);
+                break;
+            case 5:
+            case 6:
+                _night.setTexture(_data["night5"]);
+                break;
+        }
+        target.draw(_night);
+        switch (currentNightTime)
+        {
+            case 0:
+                _nightTime.setTexture(_data["12am"]);
+                break;
+            case 1:
+                _nightTime.setTexture(_data["1am"]);
+                break;
+            case 2:
+                _nightTime.setTexture(_data["2am"]);
+                break;
+            case 3:
+                _nightTime.setTexture(_data["3am"]);
+                break;
+            case 4:
+                _nightTime.setTexture(_data["4am"]);
+                break;
+            case 5:
+                _nightTime.setTexture(_data["5am"]);
+                break;
+        }
+        _nightTime.setPosition(1603, 96);
+        target.draw(_nightTime);
+        if (_recTimer.getElapsedTime().asMilliseconds() >= 500)
+        {
+            _rec.setTexture(_data["rec"]);
+            _rec.setPosition(100, 100);
+            target.draw(_rec);
+            if (_recTimer.getElapsedTime().asMilliseconds() >= 1000) { _recTimer.restart(); }
+        }
     }
 }
 void FNAtF::Monitor::use()
@@ -160,7 +227,7 @@ void FNAtF::Monitor::update()
         _timerStatus = false;
         _prevStatus = _isUp;
     }
-    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 25)
+    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 21)
     {
         switch (_prevStatus)
         {
@@ -174,5 +241,12 @@ void FNAtF::Monitor::update()
                 break;
         }
     }
+    if (_noiseTimer.getElapsedTime().asMilliseconds() >= 25)
+    {
+        ++_curNoise %= 8;
+        _noiseTimer.restart();
+        _line.move(0, 10);
+    }
+    if (_line.getPosition().y >= 1097) { _line.setPosition(0, -16); }
 }
 bool FNAtF::Monitor::getStatus() const { return _isUp; }

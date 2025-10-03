@@ -19,10 +19,63 @@ namespace FNAtF
                 {"../data/textures/menucontinue.png", "continue"},
                 {"../data/textures/menuquit.png", "quit"},
                 {"../data/textures/menuarrow.png", "menuArrow"},
+                {"../data/textures/windowmode.png", "windowMode"},
+                {"../data/textures/camsign1.png", "camsign1"},
+                {"../data/textures/camsign1un.png", "camsign1un"},
+                {"../data/textures/camsign1act.png", "camsign1act"},
+                {"../data/textures/camsign2.png", "camsign2"},
+                {"../data/textures/camsign2un.png", "camsign2un"},
+                {"../data/textures/camsign2act.png", "camsign2act"},
+                {"../data/textures/camsign3.png", "camsign3"},
+                {"../data/textures/camsign3un.png", "camsign3un"},
+                {"../data/textures/camsign3act.png", "camsign3act"},
+                {"../data/textures/camsign4.png", "camsign4"},
+                {"../data/textures/camsign4un.png", "camsign4un"},
+                {"../data/textures/camsign4act.png", "camsign4act"},
+                {"../data/textures/camsign5.png", "camsign5"},
+                {"../data/textures/camsign5un.png", "camsign5un"},
+                {"../data/textures/camsign5act.png", "camsign5act"},
+                {"../data/textures/camsign6.png", "camsign6"},
+                {"../data/textures/camsign6un.png", "camsign6un"},
+                {"../data/textures/camsign6act.png", "camsign6act"},
                 {"../data/renders/cam1.png", "cam1"},
                 {"../data/renders/cam1snowman.png", "cam1snowman"},
                 {"../data/renders/cam1bear.png", "cam1bear"},
-                {"../data/renders/cam1snowmanbear.png", "cam1snowmanbear"}
+                {"../data/renders/cam1snowmanbear.png", "cam1snowmanbear"},
+                {"../data/renders/cam2.png", "cam2"},
+                {"../data/renders/cam2alert.png", "cam2alert"},
+                {"../data/renders/cam2snowman.png", "cam2snowman"},
+                {"../data/renders/cam2bear.png", "cam2bear"},
+                {"../data/renders/cam2alertsnowman.png", "cam2alertsnowman"},
+                {"../data/renders/cam2alertbear.png", "cam2alertbear"},
+                {"../data/renders/cam2snowmanbear.png", "cam2snowmanbear"},
+                {"../data/renders/cam2alertsnowmanbear.png", "cam2alertsnowmanbear"},
+                {"../data/renders/cam3.png", "cam3"},
+                {"../data/renders/cam3alert.png", "cam3alert"},
+                {"../data/renders/cam3snowman.png", "cam3snowman"},
+                {"../data/renders/cam3bear.png", "cam3bear"},
+                {"../data/renders/cam3alertsnowman.png", "cam3alertsnowman"},
+                {"../data/renders/cam3alertbear.png", "cam3alertbear"},
+                {"../data/renders/cam3snowmanbear.png", "cam3snowmanbear"},
+                {"../data/renders/cam3alertsnowmanbear.png", "cam3alertsnowmanbear"},
+                {"../data/renders/cam4.png", "cam4"},
+                {"../data/renders/cam4alert.png", "cam4alert"},
+                {"../data/renders/cam4snowman.png", "cam4snowman"},
+                {"../data/renders/cam4bear.png", "cam4bear"},
+                {"../data/renders/cam4alertsnowman.png", "cam4alertsnowman"},
+                {"../data/renders/cam4alertbear.png", "cam4alertbear"},
+                {"../data/renders/cam4snowmanbear.png", "cam4snowmanbear"},
+                {"../data/renders/cam4alertsnowmanbear.png", "cam4alertsnowmanbear"},
+                {"../data/renders/cam5.png", "cam5"},
+                {"../data/renders/cam5alert.png", "cam5alert"},
+                {"../data/renders/cam5snowman.png", "cam5snowman"},
+                {"../data/renders/cam5bear.png", "cam5bear"},
+                {"../data/renders/cam5alertsnowman.png", "cam5alertsnowman"},
+                {"../data/renders/cam5alertbear.png", "cam5alertbear"},
+                {"../data/renders/cam5snowmanbear.png", "cam5snowmanbear"},
+                {"../data/renders/cam5alertsnowmanbear.png", "cam5alertsnowmanbear"},
+                {"../data/renders/cam6.png", "cam6"},
+                {"../data/renders/cam6bear.png", "cam6bear"},
             };
             std::unordered_map<std::string, sf::Texture> _data;
         public:
@@ -33,7 +86,7 @@ namespace FNAtF
     enum status
     {
         main,
-        cursor,
+        inactive,
         press
     };
 
@@ -41,14 +94,18 @@ namespace FNAtF
     {
         private:
             sf::Texture _mainTexture;
-            sf::Texture _cursorTexture;
+            sf::Texture _inactiveTexture;
             sf::Texture _pressTexture;
             sf::Sprite _sprite;
             status _status = main;
+            bool _isActive = true;
         public:
-            Button(const sf::Texture& mainTexture, const sf::Texture& cursorTexture, const sf::Texture& pressTexture, sf::Vector2f pos);
+            Button() = delete;
+            Button(const sf::Texture& mainTexture, const sf::Texture& inactiveTexture, const sf::Texture& pressTexture, sf::Vector2f pos);
             void update(const sf::Vector2f& mousePosition, bool isMousePressed);
             void draw(sf::RenderTarget& target) const;
             status getStatus() const;
+            void deReActivate();
+            bool cursorStatus(const sf::Vector2f& mousePosition);
     };
 }

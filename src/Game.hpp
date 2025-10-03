@@ -105,16 +105,21 @@ namespace FNAtF
     {
         private:
             const sf::Texture& _cam;
+            const sf::Texture& _camA;
             const sf::Texture& _camS;
             const sf::Texture& _camB;
             const sf::Texture& _camAS;
             const sf::Texture& _camAB;
             const sf::Texture& _camSB;
             const sf::Texture& _camASB;
+            bool _isWorking = true;
+            WaitTimer WT;
         public:
-            Camera(const sf::Texture& cam, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
+            Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
             const sf::Texture& camSB, const sf::Texture& camASB);
             const sf::Texture& getTexture();
+            bool isWorking();
+            void breakCam();
     };
 
     class Monitor
@@ -137,7 +142,28 @@ namespace FNAtF
                 {"../data/textures/c4.png", "c4"},
                 {"../data/textures/c5.png", "c5"},
                 {"../data/textures/c6.png", "c6"},
-                {"../data/textures/map2.png", "map"}
+                {"../data/textures/map2.png", "map"},
+                {"../data/textures/noise1.png", "noise0"},
+                {"../data/textures/noise2.png", "noise1"},
+                {"../data/textures/noise3.png", "noise2"},
+                {"../data/textures/noise4.png", "noise3"},
+                {"../data/textures/noise5.png", "noise4"},
+                {"../data/textures/noise6.png", "noise5"},
+                {"../data/textures/noise7.png", "noise6"},
+                {"../data/textures/noise8.png", "noise7"},
+                {"../data/textures/rec.png", "rec"},
+                {"../data/textures/night1.png", "night1"},
+                {"../data/textures/night2.png", "night2"},
+                {"../data/textures/night3.png", "night3"},
+                {"../data/textures/night4.png", "night4"},
+                {"../data/textures/night5.png", "night5"},
+                {"../data/textures/12am.png", "12am"},
+                {"../data/textures/1am.png", "1am"},
+                {"../data/textures/2am.png", "2am"},
+                {"../data/textures/3am.png", "3am"},
+                {"../data/textures/4am.png", "4am"},
+                {"../data/textures/5am.png", "5am"},
+                {"../data/textures/cameraeffect.png", "line"}
             };
             std::unordered_map<std::string, sf::Texture> _data;
             std::vector<Camera*> _cams;
@@ -146,16 +172,24 @@ namespace FNAtF
             sf::Sprite _ui2;
             sf::Sprite _camInfo;
             sf::Sprite _map;
+            sf::Sprite _noise;
+            sf::Sprite _rec;
+            sf::Sprite _night;
+            sf::Sprite _nightTime;
+            sf::Sprite _line;
             sf::Clock _timer;
+            sf::Clock _noiseTimer;
+            sf::Clock _recTimer;
             bool _timerStatus = false;
             bool _isUp = false;
             bool _prevStatus = false;
             unsigned _curCam = 1;
+            unsigned _curNoise = 0;
             unsigned _monitorAnim = 0;
         public:
             Monitor();
             void addCam(Camera* cam);
-            void draw(sf::RenderTarget& target);
+            void draw(sf::RenderTarget& target, unsigned currentNight, unsigned currentNightTime);
             void use();
             void switchCam(unsigned num);
             void update();
