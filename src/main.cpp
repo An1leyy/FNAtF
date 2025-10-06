@@ -40,6 +40,8 @@ int main()
     sf::Sprite menuArrow(textures.getTexture("menuArrow"));
     sf::Sprite menuWindow(textures.getTexture("windowMode"));
     menuWindow.setPosition(1287, 0);
+    sf::Sprite nightClock;
+    nightClock.setPosition(1707 ,6);
 
 
     // Создание кнопок
@@ -186,6 +188,21 @@ int main()
                 {
                     office.update(LeftPressed, RightPressed, APressed, DPressed);
                     office.draw(window);
+                    switch (currentNightTime)
+                    {
+                        case 0:
+                            nightClock.setTexture(textures.getTexture("12am"));
+                            break;
+                        case 1:
+                        case 2:
+                        case 3:
+                        case 4:
+                        case 5:
+                            nightClock.setTexture(textures.getTexture(std::to_string(currentNightTime) + "am"));
+                            break;
+                    }
+                    
+                    window.draw(nightClock);
                     monitor.update();
                     monitor.draw(window, currentNight, currentNightTime);
                     if (monitor.getStatus())
