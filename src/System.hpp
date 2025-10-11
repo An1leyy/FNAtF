@@ -1,11 +1,24 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/System.hpp>
+#include <SFML/Audio.hpp>
+#include <iostream>
 #include <vector>
 #include <string>
 #include <unordered_map>
 
+const unsigned menuBGMoveSpeed = 10;
+
 namespace FNAtF
 {
+    enum status
+    {
+        main,
+        inactive,
+        press
+    };
+
     class TexturesContainer
     {
         private:
@@ -89,13 +102,6 @@ namespace FNAtF
             const sf::Texture& getTexture(std::string name) const;
     };
 
-    enum status
-    {
-        main,
-        inactive,
-        press
-    };
-
     class Button
     {
         private:
@@ -113,5 +119,24 @@ namespace FNAtF
             status getStatus() const;
             void deReActivate();
             bool cursorStatus(const sf::Vector2f& mousePosition);
+    };
+
+    class MenuBG
+    {
+        private:
+            std::vector<sf::Texture> _data;
+            unsigned _curBG = 0;
+            sf::Sprite _sprite0;
+            sf::Sprite _sprite1;
+            sf::Clock _timer;
+            bool _activeSprite = 0;
+            int _alpha = 255;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            sf::Clock _randomTimer;
+            unsigned _randomTime = 1000;
+        public:
+            MenuBG(const sf::Texture& bg1, const sf::Texture& bg2, const sf::Texture& bg3);
+            void update();
+            void draw(sf::RenderTarget& target);
     };
 }

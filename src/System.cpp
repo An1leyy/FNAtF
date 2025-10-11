@@ -49,3 +49,78 @@ bool FNAtF::Button::cursorStatus(const sf::Vector2f& mousePosition)
     if (_sprite.getGlobalBounds().contains(mousePosition)) { return true; }
     return false;
 }
+
+FNAtF::MenuBG::MenuBG(const sf::Texture& bg1, const sf::Texture& bg2, const sf::Texture& bg3)
+{
+    _data.push_back(bg1);
+    _data.push_back(bg2);
+    _data.push_back(bg3);
+    _sprite0.setTexture(bg1);
+    _sprite1.setTexture(bg2);
+    _sprite1.setPosition(0, -1845);
+    _black.setScale(1920, 1080);
+    _black.setPosition(0, 0);
+}
+void FNAtF::MenuBG::update()
+{
+    if (_timer.getElapsedTime().asMilliseconds() >= menuBGMoveSpeed)
+    {
+        _sprite0.move(0, -1);
+        _sprite1.move(0, -1);
+        if (_activeSprite == 0 && _sprite0.getPosition().y <= -1845)
+        {
+            _alpha--;
+            if (_alpha < 0) { _alpha = 0; }
+            _sprite0.setColor(sf::Color(255, 255, 255, _alpha));
+        }
+        if (_activeSprite == 1 && _sprite1.getPosition().y <= -1845)
+        {
+            _alpha--;
+            if (_alpha < 0) { _alpha = 0; }
+            _sprite1.setColor(sf::Color(255, 255, 255, _alpha));
+        }
+        _timer.restart();
+    }
+    if (_sprite0.getPosition().y <= -3690)
+    {
+        ++_curBG %= 3;
+        _sprite0.setPosition(0, 0);
+        _activeSprite = 1;
+        _sprite0.setTexture(_data[_curBG]);
+        _alpha = 255;
+        _sprite0.setColor(sf::Color(255, 255, 255, 255));
+    }
+    if (_sprite1.getPosition().y <= -3690)
+    {
+        ++_curBG %= 3;
+        _sprite1.setPosition(0, 0);
+        _activeSprite = 0;
+        _sprite1.setTexture(_data[_curBG]);
+        _alpha = 255;
+        _sprite1.setColor(sf::Color(255, 255, 255, 255));
+    }
+    if (_randomTimer.getElapsedTime().asMilliseconds() >= _randomTime)
+    {
+        _black.setFillColor(sf::Color(0, 0, 0, 128));
+        if (_randomTimer.getElapsedTime().asMilliseconds() >= _randomTime + 100)
+        {
+            _black.setFillColor(sf::Color(0, 0, 0, 0));
+            _randomTimer.restart();
+            _randomTime = std::rand() % 300 + 50;
+        }
+    }
+}
+void FNAtF::MenuBG::draw(sf::RenderTarget& target)
+{
+    if (_activeSprite == 0)
+    {
+        target.draw(_sprite1);
+        target.draw(_sprite0);
+    }
+    else
+    {
+        target.draw(_sprite0);
+        target.draw(_sprite1);
+    }
+    target.draw(_black);
+}

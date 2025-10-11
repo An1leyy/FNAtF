@@ -1,5 +1,10 @@
 #include "game.hpp"
 
+bool FNAtF::isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight)
+{
+    return ((mousePos.x >= topLeft.x) && (mousePos.y >= topLeft.y) && (mousePos.x <= bottomRight.x) && (mousePos.y <= bottomRight.y));
+}
+
 void FNAtF::WaitTimer::wait(unsigned time)
 {
     if (!_waitTimerStatus)
@@ -18,6 +23,65 @@ bool FNAtF::WaitTimer::status()
     return true;
 }
 
+FNAtF::NightClock::NightClock(const sf::Texture& am12, const sf::Texture& am1, const sf::Texture& am2, const sf::Texture& am3, const sf::Texture& am4, const sf::Texture& am5)
+{
+    _data.push_back(am12);
+    _data.push_back(am1);
+    _data.push_back(am2);
+    _data.push_back(am3);
+    _data.push_back(am4);
+    _data.push_back(am5);
+    _monitorSprite.setPosition(1603, 96);
+    _officeSprite.setPosition(1707, 6);
+}
+
+void FNAtF::NightClock::start()
+{
+    if (!_status)
+    {
+         _status = true;
+        _timer.restart();
+    }
+}
+bool FNAtF::NightClock::getStatus() const
+{
+    if (_curHour < 6 && _status) { return true; }
+    return false;
+}
+void FNAtF::NightClock::draw(bool isMonitorUp, sf::RenderTarget& target)
+{
+    if (_status)
+    {
+        if (isMonitorUp)
+        {
+            _monitorSprite.setTexture(_data[_curHour]);
+            target.draw(_monitorSprite);
+        }
+        else
+        {
+            _officeSprite.setTexture(_data[_curHour]);
+            target.draw(_officeSprite);
+        }
+        auto time = _timer.getElapsedTime().asSeconds();
+        if (time >= hourLength)
+        {
+            _curHour++;
+            if (_curHour > 5)
+            {
+                _status = false;
+            }
+            _timer.restart();
+        }
+    }
+}
+unsigned FNAtF::NightClock::getHour() const { return _curHour; }
+void FNAtF::NightClock::restart()
+{
+    _curHour = 0;
+    _status = false;
+    _timer.restart();
+}
+
 FNAtF::Office::Office()
 {
     for (const auto& path : _paths)
@@ -28,11 +92,6 @@ FNAtF::Office::Office()
 void FNAtF::Office::setView(unsigned view)
 {
     _view = view % 20;
-}
-void FNAtF::Office::draw(sf::RenderTarget& target)
-{
-    _sprite.setTexture(_data["office" + std::to_string(_view)]);
-    target.draw(_sprite);
 }
 void FNAtF::Office::left()
 {
@@ -57,7 +116,7 @@ void FNAtF::Office::right()
         _side = FNAtF::Move::right;
     }
 }
-void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed)
+void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed)
 {
     if (_view % 5 == 0 && !_isAvailableToRotate)
     {
@@ -80,8 +139,17 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 break;
         }
     }
-    if ((isLeftPressed || isAPressed) && !WT.status()) { left(); }
-    if ((isRightPressed || isDPressed) && !WT.status()) { right(); }
+    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed) { left(); }
+    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed) { right(); }
+    if (_view == 0 && isMousePressed) { _sprite.setTexture(_data["office0light"]); }
+    else if (_view == 5 && isMousePressed && isMouseInRectangle(mousePosition, {747, 357}, {1166, 776})) { _sprite.setTexture(_data["office5ventopened5light"]); }
+    else if (_view == 10 && isMousePressed && isMouseInRectangle(mousePosition, {757, 359}, {1171, 773})) { _sprite.setTexture(_data["office10ventopened5light"]); }
+    else if (_view == 15 && isMousePressed && isMouseInRectangle(mousePosition, {743, 348}, {1182, 787})) { _sprite.setTexture(_data["office15ventopened5light"]); }
+    else { _sprite.setTexture(_data["office" + std::to_string(_view)]); }
+}
+void FNAtF::Office::draw(sf::RenderTarget& target)
+{
+    target.draw(_sprite);
 }
 
 FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
@@ -115,7 +183,7 @@ void FNAtF::Monitor::addCam(FNAtF::Camera* cam)
 {
     _cams.push_back(cam);
 }
-void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight, unsigned currentNightTime)
+void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
 {
     if (_timerStatus)
     {
@@ -169,29 +237,6 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight, unsig
                 break;
         }
         target.draw(_night);
-        switch (currentNightTime)
-        {
-            case 0:
-                _nightTime.setTexture(_data["12am"]);
-                break;
-            case 1:
-                _nightTime.setTexture(_data["1am"]);
-                break;
-            case 2:
-                _nightTime.setTexture(_data["2am"]);
-                break;
-            case 3:
-                _nightTime.setTexture(_data["3am"]);
-                break;
-            case 4:
-                _nightTime.setTexture(_data["4am"]);
-                break;
-            case 5:
-                _nightTime.setTexture(_data["5am"]);
-                break;
-        }
-        _nightTime.setPosition(1603, 96);
-        target.draw(_nightTime);
         if (_recTimer.getElapsedTime().asMilliseconds() >= 500)
         {
             _rec.setTexture(_data["rec"]);

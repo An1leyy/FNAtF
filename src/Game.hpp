@@ -1,8 +1,13 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/System.hpp>
+#include <SFML/Audio.hpp>
 #include <iostream>
 #include <string>
 #include <unordered_map>
+
+const unsigned hourLength = 86;
 
 namespace FNAtF
 {
@@ -14,6 +19,8 @@ namespace FNAtF
         down
     };
 
+    bool isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight);
+
     class WaitTimer
     {
         private:
@@ -23,6 +30,24 @@ namespace FNAtF
         public:
             void wait(unsigned time);
             bool status();
+    };
+
+    class NightClock
+    {
+        private:
+            std::vector<sf::Texture> _data;
+            sf::Clock _timer;
+            bool _status = false;
+            sf::Sprite _monitorSprite;
+            sf::Sprite _officeSprite;
+            unsigned _curHour = 0;
+        public:
+            NightClock(const sf::Texture& am12, const sf::Texture& am1, const sf::Texture& am2, const sf::Texture& am3, const sf::Texture& am4, const sf::Texture& am5);
+            void start();
+            bool getStatus() const;
+            unsigned getHour() const;
+            void draw(bool isMonitorUp, sf::RenderTarget& target);
+            void restart();
     };
 
     class Office
@@ -94,7 +119,7 @@ namespace FNAtF
             WaitTimer WT;
         public:
             Office();
-            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed);
+            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed);
             void setView(unsigned view);
             void left();
             void right();
@@ -104,14 +129,14 @@ namespace FNAtF
     class Camera
     {
         private:
-            const sf::Texture& _cam;
-            const sf::Texture& _camA;
-            const sf::Texture& _camS;
-            const sf::Texture& _camB;
-            const sf::Texture& _camAS;
-            const sf::Texture& _camAB;
-            const sf::Texture& _camSB;
-            const sf::Texture& _camASB;
+            sf::Texture _cam;
+            sf::Texture _camA;
+            sf::Texture _camS;
+            sf::Texture _camB;
+            sf::Texture _camAS;
+            sf::Texture _camAB;
+            sf::Texture _camSB;
+            sf::Texture _camASB;
             bool _isWorking = true;
             WaitTimer WT;
         public:
@@ -157,12 +182,6 @@ namespace FNAtF
                 {"../data/textures/night3.png", "night3"},
                 {"../data/textures/night4.png", "night4"},
                 {"../data/textures/night5.png", "night5"},
-                {"../data/textures/12am.png", "12am"},
-                {"../data/textures/1am.png", "1am"},
-                {"../data/textures/2am.png", "2am"},
-                {"../data/textures/3am.png", "3am"},
-                {"../data/textures/4am.png", "4am"},
-                {"../data/textures/5am.png", "5am"},
                 {"../data/textures/cameraeffect.png", "line"}
             };
             std::unordered_map<std::string, sf::Texture> _data;
@@ -175,7 +194,6 @@ namespace FNAtF
             sf::Sprite _noise;
             sf::Sprite _rec;
             sf::Sprite _night;
-            sf::Sprite _nightTime;
             sf::Sprite _line;
             sf::Clock _timer;
             sf::Clock _noiseTimer;
@@ -189,7 +207,7 @@ namespace FNAtF
         public:
             Monitor();
             void addCam(Camera* cam);
-            void draw(sf::RenderTarget& target, unsigned currentNight, unsigned currentNightTime);
+            void draw(sf::RenderTarget& target, unsigned currentNight);
             void use();
             void switchCam(unsigned num);
             void update();
