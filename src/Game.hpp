@@ -8,6 +8,7 @@
 #include <unordered_map>
 
 const unsigned hourLength = 86;
+const unsigned ventClosingTime = 40;
 
 namespace FNAtF
 {
@@ -63,47 +64,47 @@ namespace FNAtF
                 {"../data/renders/office2.png", "office2"},
                 {"../data/renders/office3.png", "office3"},
                 {"../data/renders/office4.png", "office4"},
-                {"../data/renders/office5ventclosed1.png", "office5ventclosed1"},
-                {"../data/renders/office5ventclosed2.png", "office5ventclosed2"},
-                {"../data/renders/office5ventclosed3.png", "office5ventclosed3"},
-                {"../data/renders/office5ventclosed4.png", "office5ventclosed4"},
-                {"../data/renders/office5ventclosed5.png", "office5ventclosed5"},
-                {"../data/renders/office5ventopened1.png", "office5ventopened1"},
-                {"../data/renders/office5ventopened2.png", "office5ventopened2"},
-                {"../data/renders/office5ventopened3.png", "office5ventopened3"},
-                {"../data/renders/office5ventopened4.png", "office5ventopened4"},
-                {"../data/renders/office5ventopened5.png", "office5"},
-                {"../data/renders/office5ventopened5light.png", "office5ventopened5light"},
+                {"../data/renders/office5ventclosed1.png", "office5ventclosed0"},
+                {"../data/renders/office5ventclosed2.png", "office5ventclosed1"},
+                {"../data/renders/office5ventclosed3.png", "office5ventclosed2"},
+                {"../data/renders/office5ventclosed4.png", "office5ventclosed3"},
+                {"../data/renders/office5ventclosed5.png", "office5ventclosed4"},
+                {"../data/renders/office5ventopened1.png", "office5ventopened4"},
+                {"../data/renders/office5ventopened2.png", "office5ventopened3"},
+                {"../data/renders/office5ventopened3.png", "office5ventopened2"},
+                {"../data/renders/office5ventopened4.png", "office5ventopened1"},
+                {"../data/renders/office5ventopened5.png", "office5ventopened0"},
+                {"../data/renders/office5ventopened5light.png", "office5ventopened0light"},
                 {"../data/renders/office6.png", "office6"},
                 {"../data/renders/office7.png", "office7"},
                 {"../data/renders/office8.png", "office8"},
                 {"../data/renders/office9.png", "office9"},
-                {"../data/renders/office10ventclosed1.png", "office10ventclosed1"},
-                {"../data/renders/office10ventclosed2.png", "office10ventclosed2"},
-                {"../data/renders/office10ventclosed3.png", "office10ventclosed3"},
-                {"../data/renders/office10ventclosed4.png", "office10ventclosed4"},
-                {"../data/renders/office10ventclosed5.png", "office10ventclosed5"},
-                {"../data/renders/office10ventopened1.png", "office10ventopened1"},
-                {"../data/renders/office10ventopened2.png", "office10ventopened2"},
-                {"../data/renders/office10ventopened3.png", "office10ventopened3"},
-                {"../data/renders/office10ventopened4.png", "office10ventopened4"},
-                {"../data/renders/office10ventopened5.png", "office10"},
-                {"../data/renders/office10ventopened5light.png", "office10ventopened5light"},
+                {"../data/renders/office10ventclosed1.png", "office10ventclosed0"},
+                {"../data/renders/office10ventclosed2.png", "office10ventclosed1"},
+                {"../data/renders/office10ventclosed3.png", "office10ventclosed2"},
+                {"../data/renders/office10ventclosed4.png", "office10ventclosed3"},
+                {"../data/renders/office10ventclosed5.png", "office10ventclosed4"},
+                {"../data/renders/office10ventopened1.png", "office10ventopened4"},
+                {"../data/renders/office10ventopened2.png", "office10ventopened3"},
+                {"../data/renders/office10ventopened3.png", "office10ventopened2"},
+                {"../data/renders/office10ventopened4.png", "office10ventopened1"},
+                {"../data/renders/office10ventopened5.png", "office10ventopened0"},
+                {"../data/renders/office10ventopened5light.png", "office10ventopened0light"},
                 {"../data/renders/office11.png", "office11"},
                 {"../data/renders/office12.png", "office12"},
                 {"../data/renders/office13.png", "office13"},
                 {"../data/renders/office14.png", "office14"},
-                {"../data/renders/office15ventclosed1.png", "office15ventclosed1"},
-                {"../data/renders/office15ventclosed2.png", "office15ventclosed2"},
-                {"../data/renders/office15ventclosed3.png", "office15ventclosed3"},
-                {"../data/renders/office15ventclosed4.png", "office15ventclosed4"},
-                {"../data/renders/office15ventclosed5.png", "office15ventclosed5"},
-                {"../data/renders/office15ventopened1.png", "office15ventopened1"},
-                {"../data/renders/office15ventopened2.png", "office15ventopened2"},
-                {"../data/renders/office15ventopened3.png", "office15ventopened3"},
-                {"../data/renders/office15ventopened4.png", "office15ventopened4"},
-                {"../data/renders/office15ventopened5.png", "office15"},
-                {"../data/renders/office15ventopened5light.png", "office15ventopened5light"},
+                {"../data/renders/office15ventclosed1.png", "office15ventclosed0"},
+                {"../data/renders/office15ventclosed2.png", "office15ventclosed1"},
+                {"../data/renders/office15ventclosed3.png", "office15ventclosed2"},
+                {"../data/renders/office15ventclosed4.png", "office15ventclosed3"},
+                {"../data/renders/office15ventclosed5.png", "office15ventclosed4"},
+                {"../data/renders/office15ventopened1.png", "office15ventopened4"},
+                {"../data/renders/office15ventopened2.png", "office15ventopened3"},
+                {"../data/renders/office15ventopened3.png", "office15ventopened2"},
+                {"../data/renders/office15ventopened4.png", "office15ventopened1"},
+                {"../data/renders/office15ventopened5.png", "office15ventopened0"},
+                {"../data/renders/office15ventopened5light.png", "office15ventopened0light"},
                 {"../data/renders/office16.png", "office16"},
                 {"../data/renders/office17.png", "office17"},
                 {"../data/renders/office18.png", "office18"},
@@ -117,13 +118,21 @@ namespace FNAtF
             Move _side;
             unsigned _view;
             WaitTimer WT;
+            unsigned _vent1 = 0;
+            bool _vent1Status = false;
+            unsigned _vent2 = 0;
+            bool _vent2Status = false;
+            unsigned _vent3 = 0;
+            bool _vent3Status = false;
+            sf::Clock _ventClock;
         public:
             Office();
-            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed);
+            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed,  bool monitorStatus);
             void setView(unsigned view);
             void left();
             void right();
             void draw(sf::RenderTarget& target);
+            void drawVent(unsigned view);
     };
 
     class Camera

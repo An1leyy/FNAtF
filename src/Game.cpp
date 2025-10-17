@@ -116,7 +116,7 @@ void FNAtF::Office::right()
         _side = FNAtF::Move::right;
     }
 }
-void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed)
+void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed, bool monitorStatus)
 {
     if (_view % 5 == 0 && !_isAvailableToRotate)
     {
@@ -139,17 +139,120 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 break;
         }
     }
-    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed) { left(); }
-    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed) { right(); }
-    if (_view == 0 && isMousePressed) { _sprite.setTexture(_data["office0light"]); }
-    else if (_view == 5 && isMousePressed && isMouseInRectangle(mousePosition, {747, 357}, {1166, 776})) { _sprite.setTexture(_data["office5ventopened5light"]); }
-    else if (_view == 10 && isMousePressed && isMouseInRectangle(mousePosition, {757, 359}, {1171, 773})) { _sprite.setTexture(_data["office10ventopened5light"]); }
-    else if (_view == 15 && isMousePressed && isMouseInRectangle(mousePosition, {743, 348}, {1182, 787})) { _sprite.setTexture(_data["office15ventopened5light"]); }
-    else { _sprite.setTexture(_data["office" + std::to_string(_view)]); }
+    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0)) { left(); }
+    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0)) { right(); }
+
+    // Отрисовка офиса
+    switch (_view)
+    {
+        case 0:
+            if (isMousePressed && !monitorStatus) { _sprite.setTexture(_data["office0light"]); }
+            else { _sprite.setTexture(_data["office0"]); }
+            break;
+        case 5:
+            if (_vent1 == 0 || _vent1 == 4)
+            {
+                if (isMouseInRectangle(mousePosition, {905, 852}, {1002, 950}) && !monitorStatus) { _vent1Status = isMousePressed; }
+                else { _vent1Status = false; }
+            }
+            
+            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
+            {
+                if (_vent1Status && _vent1 < 4)
+                {
+                    _ventClock.restart();
+                    _vent1++;
+                }
+                if (!_vent1Status && _vent1 > 0)
+                {
+                    _ventClock.restart();
+                    _vent1--;
+                }
+            }
+            drawVent(5);
+            if (isMouseInRectangle(mousePosition, {747, 357}, {1166, 776}) && isMousePressed && _vent1 == 0 && !monitorStatus)
+            { _sprite.setTexture(_data["office5ventopened0light"]); }
+            break;
+        case 10:
+            if (_vent2 == 0 || _vent2 == 4)
+            {
+                if (isMouseInRectangle(mousePosition, {914, 848}, {1009, 944}) && !monitorStatus) { _vent2Status = isMousePressed; }
+                else { _vent2Status = false; }
+            }
+            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
+            {
+                if (_vent2Status && _vent2 < 4)
+                {
+                    _ventClock.restart();
+                    _vent2++;
+                }
+                if (!_vent2Status && _vent2 > 0)
+                {
+                    _ventClock.restart();
+                    _vent2--;
+                }
+            }
+            drawVent(10);
+            if (isMouseInRectangle(mousePosition, {757, 359}, {1171, 773}) && isMousePressed && _vent2 == 0 && !monitorStatus)
+            { _sprite.setTexture(_data["office10ventopened0light"]); }
+            break;
+        case 15:
+            if (_vent3 == 0 || _vent3 == 4)
+            {
+                if (isMouseInRectangle(mousePosition, {909, 867}, {1010, 970}) && !monitorStatus) { _vent3Status = isMousePressed; }
+                else { _vent3Status = false; }
+            }
+            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
+            {
+                if (_vent3Status && _vent3 < 4)
+                {
+                    _ventClock.restart();
+                    _vent3++;
+                }
+                if (!_vent3Status && _vent3 > 0)
+                {
+                    _ventClock.restart();
+                    _vent3--;
+                }
+            }
+            drawVent(15);
+            if (isMouseInRectangle(mousePosition, {743, 348}, {1182, 787}) && isMousePressed && _vent3 == 0 && !monitorStatus)
+            { _sprite.setTexture(_data["office15ventopened0light"]); }
+            break;
+        default:
+             _sprite.setTexture(_data["office" + std::to_string(_view)]);
+             break;
+    }
 }
 void FNAtF::Office::draw(sf::RenderTarget& target)
 {
     target.draw(_sprite);
+}
+void FNAtF::Office::drawVent(unsigned view)
+{
+    std::string toDraw = "office" + std::to_string(view) + "vent";
+    std::string ventStatus;
+
+    switch (view)
+    {
+        case 5:
+            if (!_vent1Status) { ventStatus = "opened"; }
+            else { ventStatus = "closed"; }
+            ventStatus += std::to_string(_vent1);
+            break;
+        case 10:
+            if (!_vent2Status) { ventStatus = "opened"; }
+            else { ventStatus = "closed"; }
+            ventStatus += std::to_string(_vent2);
+            break;
+        case 15:
+            if (!_vent3Status) { ventStatus = "opened"; }
+            else { ventStatus = "closed"; }
+            ventStatus += std::to_string(_vent3);
+            break;
+    }
+    toDraw += ventStatus;
+    _sprite.setTexture(_data[toDraw]);
 }
 
 FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,

@@ -94,12 +94,13 @@ int main()
 
     unsigned currentNight = 0;
     unsigned currentNightTime = 0;
+    bool isMousePressed = false;
 
     while (window.isOpen())
     {
         // Получение информации о мыши
         sf::Vector2f mousePositon = window.mapPixelToCoords(sf::Mouse::getPosition(window));
-        bool isMousePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left);
+        // bool isMousePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left);
 
         sf::Event event;
         while (window.pollEvent(event))
@@ -124,6 +125,12 @@ int main()
             // Обработка остального
             switch (event.type)
             {
+                case sf::Event::MouseButtonPressed:
+                    isMousePressed = true;
+                    break;
+                case sf::Event::MouseButtonReleased:
+                    isMousePressed = false;
+                    break;
                 case sf::Event::Closed:
                     window.close();
                     break;
@@ -134,7 +141,11 @@ int main()
                             window.close();
                             break;
                         case sf::Keyboard::Space:
-                            if (inGamePosition == night) { monitor.use(); }
+                            if (inGamePosition == night)
+                            {
+                                monitor.use();
+                                isMousePressed = false;
+                            }
                             break;
                         case sf::Keyboard::F11:
                             if (inGamePosition == menu)
@@ -200,7 +211,7 @@ int main()
                 // Ночь
                 {
                     nightClock.start();
-                    office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed);
+                    office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed, monitor.getStatus());
                     office.draw(window);
                     monitor.update();
                     monitor.draw(window, currentNight);
