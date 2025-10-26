@@ -29,16 +29,21 @@ int main()
     window.display(); 
     window.setKeyRepeatEnabled(false);
 
-    FNAtF::TexturesContainer textures;
-    Position inGamePosition = menu;
-
     sf::Music menuMusic;
-    if (!menuMusic.openFromFile("../data/sounds/menuloop.ogg")) { return -1; }
+    if (!menuMusic.openFromFile("../data/sounds/menuloop.ogg")) { exit(1); }
     menuMusic.setLoop(true);
     menuMusic.setVolume(100 * soundVolume);
 
-    sf::Sprite menuBackground;
-    menuBackground.setPosition(0, 0);
+    // Экран загрузки
+    sf::Sprite loading;
+    sf::Texture loadingScreen;
+    if (!loadingScreen.loadFromFile("../data/textures/loading.png")) { exit(1); }
+    loading.setTexture(loadingScreen);
+    window.draw(loading);
+    window.display(); 
+
+    FNAtF::TexturesContainer textures;
+    Position inGamePosition = menu;
     sf::Sprite menuLogo(textures.getTexture("menuLogo"));
     menuLogo.setPosition(20, 25);
     sf::Sprite menuCredits(textures.getTexture("menuCredits"));
@@ -66,6 +71,7 @@ int main()
 
     // Создание офиса
     FNAtF::Office office;
+    FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
 
     // Создание часов ночи
     FNAtF::NightClock nightClock(textures.getTexture("12am"), textures.getTexture("1am"), textures.getTexture("2am"),
@@ -140,8 +146,19 @@ int main()
                         case sf::Keyboard::Escape:
                             window.close();
                             break;
+                        case sf::Keyboard::J:
+                            if (monitor.getStatus())
+                            {
+                                monitor.use();
+                                isMousePressed = false;
+                            }
+                            snowmanJS.play();
+                            break;
+                        case sf::Keyboard::K:
+                            snowmanJS.reset();
+                            break;
                         case sf::Keyboard::Space:
-                            if (inGamePosition == night)
+                            if (inGamePosition == night && snowmanJS.getStatus() != FNAtF::JStatus::playing)
                             {
                                 monitor.use();
                                 isMousePressed = false;
@@ -166,10 +183,10 @@ int main()
         }
 
         // Обработка нажатий в офисе
-        bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A) && !monitor.getStatus();
-        bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D) && !monitor.getStatus();
-        bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right) && !monitor.getStatus();
-        bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left) && !monitor.getStatus();
+        bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
+        bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
+        bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right);
+        bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left);
 
         window.clear(sf::Color::Black);
 
@@ -213,6 +230,8 @@ int main()
                     nightClock.start();
                     office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed, monitor.getStatus());
                     office.draw(window);
+                    snowmanJS.update();
+                    snowmanJS.draw(window);
                     monitor.update();
                     monitor.draw(window, currentNight);
                     if (monitor.getStatus())

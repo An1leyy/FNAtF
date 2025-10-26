@@ -4,6 +4,7 @@
 #include <SFML/System.hpp>
 #include <SFML/Audio.hpp>
 #include <iostream>
+#include <vector>
 #include <string>
 #include <unordered_map>
 
@@ -18,6 +19,13 @@ namespace FNAtF
         left,
         up,
         down
+    };
+
+    enum JStatus
+    {
+        waiting,
+        playing,
+        end
     };
 
     bool isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight);
@@ -221,5 +229,27 @@ namespace FNAtF
             void switchCam(unsigned num);
             void update();
             bool getStatus() const;
+    };
+
+    class Jumpscare
+    {
+        private:
+            std::vector<sf::Texture> _data;
+            sf::Sprite _sprite;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            sf::Clock _timer;
+            JStatus _status = JStatus::waiting;
+            bool _isAttack = false;
+            unsigned _curFrame = 0;
+            sf::SoundBuffer _buffer;
+            sf::Sound _sound;
+            bool _isSoundPlayed = false;
+        public:
+            Jumpscare(std::string imagesPath, std::string soundPath);
+            void play();
+            void reset();
+            void update();
+            void draw(sf::RenderTarget& target);
+            JStatus getStatus() const;
     };
 }

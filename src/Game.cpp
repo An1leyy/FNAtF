@@ -139,8 +139,8 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 break;
         }
     }
-    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0)) { left(); }
-    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0)) { right(); }
+    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0) && !monitorStatus) { left(); }
+    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0) && !monitorStatus) { right(); }
 
     // Отрисовка офиса
     switch (_view)
@@ -398,3 +398,77 @@ void FNAtF::Monitor::update()
     if (_line.getPosition().y >= 1097) { _line.setPosition(0, -16); }
 }
 bool FNAtF::Monitor::getStatus() const { return _isUp; }
+
+FNAtF::Jumpscare::Jumpscare(std::string imagesPath, std::string soundPath)
+{
+    for (unsigned i = 1; i < 41; i++)
+    {
+        sf::Texture t;
+        if (i < 10) { if (!t.loadFromFile(imagesPath + "/000" + std::to_string(i) + ".png")) { exit(1); } }
+        else { if (!t.loadFromFile(imagesPath + "/00" + std::to_string(i) + ".png")) { exit(1); } }
+        _data.push_back(t);
+    }
+    if (!_buffer.loadFromFile(soundPath)) { exit(1); }
+    _sound.setBuffer(_buffer);
+    _black.setScale(1920, 1080);
+    _black.setFillColor(sf::Color::Black);
+}
+void FNAtF::Jumpscare::play()
+{
+    if (_status == FNAtF::JStatus::waiting)
+    {
+        _status = FNAtF::JStatus::playing;
+        _timer.restart();
+    }
+}
+void FNAtF::Jumpscare::reset()
+{
+    _timer.restart();
+    _curFrame = 0;
+    _isAttack = 0;
+    _status = FNAtF::JStatus::waiting;
+    _isSoundPlayed = false;
+}
+void FNAtF::Jumpscare::update()
+{
+    if (_status == FNAtF::JStatus::playing)
+    {
+        _sprite.setTexture(_data[_curFrame]);
+        if (_timer.getElapsedTime().asMilliseconds() > 3700 && !_isAttack)
+        {
+            _isAttack = true;
+            _timer.restart();
+        }
+        if (_isAttack && (_timer.getElapsedTime().asMilliseconds() >= 35) && (_curFrame < 40))
+        {
+            if (_curFrame == 8 && !_isSoundPlayed)
+            {
+                _sound.play();
+                _isSoundPlayed = true;
+            }
+            _curFrame++;
+            _timer.restart();
+            if (_curFrame == 40) { _status = FNAtF::JStatus::end; }
+        }
+    }
+}
+void FNAtF::Jumpscare::draw(sf::RenderTarget& target)
+{
+    if (_status == FNAtF::JStatus::playing)
+    {
+        if (_isAttack) { target.draw(_sprite); }
+        else
+        {
+            if ((_timer.getElapsedTime().asMilliseconds() > 300 && _timer.getElapsedTime().asMilliseconds() <= 400) ||
+            (_timer.getElapsedTime().asMilliseconds() > 600 && _timer.getElapsedTime().asMilliseconds() <= 750) ||
+            (_timer.getElapsedTime().asMilliseconds() > 900 && _timer.getElapsedTime().asMilliseconds() <= 1000) ||
+            (_timer.getElapsedTime().asMilliseconds() > 1500 && _timer.getElapsedTime().asMilliseconds() <= 1650) ||
+            (_timer.getElapsedTime().asMilliseconds() > 2500 && _timer.getElapsedTime().asMilliseconds() <= 2600) ||
+            (_timer.getElapsedTime().asMilliseconds() > 2700 && _timer.getElapsedTime().asMilliseconds() <= 3700))
+            {
+                target.draw(_black);
+            }
+        }
+    }
+}
+FNAtF::JStatus FNAtF::Jumpscare::getStatus() const { return _status; }
