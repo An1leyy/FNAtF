@@ -7,6 +7,7 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
+#include <functional>
 
 const unsigned hourLength = 86;
 const unsigned ventClosingTime = 40;
@@ -124,7 +125,7 @@ namespace FNAtF
             bool _isAvailableToRotate = true;
             sf::Sprite _sprite;
             Move _side;
-            unsigned _view;
+            unsigned _view = 0;
             WaitTimer WT;
             unsigned _vent1 = 0;
             bool _vent1Status = false;
@@ -202,7 +203,7 @@ namespace FNAtF
                 {"../data/textures/cameraeffect.png", "line"}
             };
             std::unordered_map<std::string, sf::Texture> _data;
-            std::vector<Camera*> _cams;
+            std::vector<std::reference_wrapper<Camera>> _cams;
             sf::Sprite _sprite;
             sf::Sprite _ui1;
             sf::Sprite _ui2;
@@ -223,7 +224,7 @@ namespace FNAtF
             unsigned _monitorAnim = 0;
         public:
             Monitor();
-            void addCam(Camera* cam);
+            void addCam(Camera& cam);
             void draw(sf::RenderTarget& target, unsigned currentNight);
             void use();
             void switchCam(unsigned num);
@@ -245,7 +246,7 @@ namespace FNAtF
             sf::Sound _sound;
             bool _isSoundPlayed = false;
         public:
-            Jumpscare(std::string imagesPath, std::string soundPath);
+            Jumpscare(const std::string& imagesPath, const std::string& soundPath);
             void play();
             void reset();
             void update();

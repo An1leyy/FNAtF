@@ -30,14 +30,24 @@ int main()
     window.setKeyRepeatEnabled(false);
 
     sf::Music menuMusic;
-    if (!menuMusic.openFromFile("../data/sounds/menuloop.ogg")) { exit(1); }
+    if (!menuMusic.openFromFile("../data/sounds/menuloop.ogg"))
+    {
+        throw FNAtF::GameError("Failed to open music file. File path: ../data/sounds/menuloop.ogg");
+    }
     menuMusic.setLoop(true);
     menuMusic.setVolume(100 * soundVolume);
+
+    unsigned currentNight = FNAtF::readSave("../data/saves/savefile.txt");
+    unsigned currentNightTime = 0;
+    bool isMousePressed = false;
 
     // Экран загрузки
     sf::Sprite loading;
     sf::Texture loadingScreen;
-    if (!loadingScreen.loadFromFile("../data/textures/loading.png")) { exit(1); }
+    if (!loadingScreen.loadFromFile("../data/textures/loading.png"))
+    {
+        throw FNAtF::GameError("Failed to open image file. File path: ../data/textures/loading.png");
+    }
     loading.setTexture(loadingScreen);
     window.draw(loading);
     window.display(); 
@@ -49,8 +59,14 @@ int main()
     sf::Sprite menuCredits(textures.getTexture("menuCredits"));
     menuCredits.setPosition(1599, 1002);
     sf::Sprite menuArrow(textures.getTexture("menuArrow"));
+    sf::Sprite menuc;
+    menuc.setPosition(651, 779);
     sf::Sprite menuWindow(textures.getTexture("windowMode"));
     menuWindow.setPosition(1287, 0);
+    sf::Sprite menuStar(textures.getTexture("menuStar"));
+    menuStar.setPosition(716, 445);
+
+    // Временное заполнение для миниигры
     sf::Texture testt;
     testt.loadFromFile("../data/textures/connectionlost.png");
     sf::Sprite test(testt);
@@ -68,8 +84,13 @@ int main()
     FNAtF::Button cam4(textures.getTexture("camsign4"), textures.getTexture("camsign4un"), textures.getTexture("camsign4act"), {1677, 904});
     FNAtF::Button cam5(textures.getTexture("camsign5"), textures.getTexture("camsign5un"), textures.getTexture("camsign5act"), {1503, 904});
     FNAtF::Button cam6(textures.getTexture("camsign6"), textures.getTexture("camsign6un"), textures.getTexture("camsign6act"), {1548, 973});
+    if (currentNight == 0)
+    {
+        continueButton.setPosition({1921, 1081});
+        quitButton.setPosition({220, 760});
+    }
 
-    // Создание офиса
+    // Создание офиса со скримерами
     FNAtF::Office office;
     FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
 
@@ -81,26 +102,22 @@ int main()
     FNAtF::Monitor monitor;
     FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
     textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"));
-    monitor.addCam(&camera1);
+    monitor.addCam(camera1);
     FNAtF::Camera camera2(textures.getTexture("cam2"), textures.getTexture("cam2alert"), textures.getTexture("cam2snowman"), textures.getTexture("cam2bear"),
     textures.getTexture("cam2alertsnowman"), textures.getTexture("cam2alertbear"), textures.getTexture("cam2snowmanbear"), textures.getTexture("cam2alertsnowmanbear"));
-    monitor.addCam(&camera2);
+    monitor.addCam(camera2);
     FNAtF::Camera camera3(textures.getTexture("cam3"), textures.getTexture("cam3alert"), textures.getTexture("cam3snowman"), textures.getTexture("cam3bear"),
     textures.getTexture("cam3alertsnowman"), textures.getTexture("cam3alertbear"), textures.getTexture("cam3snowmanbear"), textures.getTexture("cam3alertsnowmanbear"));
-    monitor.addCam(&camera3);
+    monitor.addCam(camera3);
     FNAtF::Camera camera4(textures.getTexture("cam4"), textures.getTexture("cam4alert"), textures.getTexture("cam4snowman"), textures.getTexture("cam4bear"),
     textures.getTexture("cam4alertsnowman"), textures.getTexture("cam4alertbear"), textures.getTexture("cam4snowmanbear"), textures.getTexture("cam4alertsnowmanbear"));
-    monitor.addCam(&camera4);
+    monitor.addCam(camera4);
     FNAtF::Camera camera5(textures.getTexture("cam5"), textures.getTexture("cam5alert"), textures.getTexture("cam5snowman"), textures.getTexture("cam5bear"),
     textures.getTexture("cam5alertsnowman"), textures.getTexture("cam5alertbear"), textures.getTexture("cam5snowmanbear"), textures.getTexture("cam5alertsnowmanbear"));
-    monitor.addCam(&camera5);
+    monitor.addCam(camera5);
     FNAtF::Camera camera6(textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6bear"),
     textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
-    monitor.addCam(&camera6);
-
-    unsigned currentNight = 0;
-    unsigned currentNightTime = 0;
-    bool isMousePressed = false;
+    monitor.addCam(camera6);
 
     while (window.isOpen())
     {
@@ -114,6 +131,14 @@ int main()
             // Обработка кнопок в меню
             if (quitButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { window.close(); }
             if (newGameButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
+            {
+                currentNight = 1;
+                FNAtF::save("../data/saves/savefile.txt", 1);
+                inGamePosition = night;
+                menuMusic.stop();
+                newGameButton.update(mousePositon, isMousePressed);
+            }
+            if (continueButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
             {
                 inGamePosition = night;
                 menuMusic.stop();
@@ -153,6 +178,7 @@ int main()
                                 isMousePressed = false;
                             }
                             snowmanJS.play();
+                            FNAtF::save("../data/saves/savefile.txt", 2);
                             break;
                         case sf::Keyboard::K:
                             snowmanJS.reset();
@@ -200,6 +226,7 @@ int main()
                     window.draw(menuLogo);
                     window.draw(menuCredits);
                     window.draw(menuWindow);
+                    if (currentNight == 6) { window.draw(menuStar); }
                     newGameButton.update(mousePositon, isMousePressed);
                     continueButton.update(mousePositon, isMousePressed);
                     quitButton.update(mousePositon, isMousePressed);
@@ -208,14 +235,35 @@ int main()
                         menuArrow.setPosition(105, 685);
                         window.draw(menuArrow);
                     }
-                    if (continueButton.cursorStatus(mousePositon))
+                    if (continueButton.cursorStatus(mousePositon) && currentNight != 0)
                     {
                         menuArrow.setPosition(105, 771);
+                        switch (currentNight)
+                        {
+                            case 1:
+                                menuc.setTexture(textures.getTexture("menuc1"));
+                                break;
+                            case 2:
+                                menuc.setTexture(textures.getTexture("menuc2"));
+                                break;
+                            case 3:
+                                menuc.setTexture(textures.getTexture("menuc3"));
+                                break;
+                            case 4:
+                                menuc.setTexture(textures.getTexture("menuc4"));
+                                break;
+                            case 5:
+                            case 6:
+                                menuc.setTexture(textures.getTexture("menuc5"));
+                                break;
+                        }
                         window.draw(menuArrow);
+                        window.draw(menuc);
                     }
                     if (quitButton.cursorStatus(mousePositon))
                     {
-                        menuArrow.setPosition(105, 857);
+                        if (currentNight == 0) { menuArrow.setPosition(105, 771); }
+                        else { menuArrow.setPosition(105, 857); }
                         window.draw(menuArrow);
                     }
                     newGameButton.draw(window);

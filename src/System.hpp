@@ -7,6 +7,8 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
+#include <fstream>
+#include <exception>
 
 const unsigned menuBGMoveSpeed = 10;
 
@@ -17,6 +19,19 @@ namespace FNAtF
         main,
         inactive,
         press
+    };
+
+    unsigned readSave(const std::string& path);
+    void save(const std::string& path, unsigned night);
+
+    class GameError : public std::exception
+    {
+        private:
+            std::string message;
+            
+        public:
+            GameError(const std::string& msg);
+            const char* what() const noexcept override;
     };
 
     class TexturesContainer
@@ -32,6 +47,12 @@ namespace FNAtF
                 {"../data/textures/menucontinue.png", "continue"},
                 {"../data/textures/menuquit.png", "quit"},
                 {"../data/textures/menuarrow.png", "menuArrow"},
+                {"../data/textures/menuc1.png", "menuc1"},
+                {"../data/textures/menuc2.png", "menuc2"},
+                {"../data/textures/menuc3.png", "menuc3"},
+                {"../data/textures/menuc4.png", "menuc4"},
+                {"../data/textures/menuc5.png", "menuc5"},
+                {"../data/textures/menustar.png", "menuStar"},
                 {"../data/textures/windowmode.png", "windowMode"},
                 {"../data/textures/12am.png", "12am"},
                 {"../data/textures/1am.png", "1am"},
@@ -118,6 +139,7 @@ namespace FNAtF
             void draw(sf::RenderTarget& target) const;
             status getStatus() const;
             void deReActivate();
+            void setPosition(sf::Vector2f pos);
             bool cursorStatus(const sf::Vector2f& mousePosition);
     };
 

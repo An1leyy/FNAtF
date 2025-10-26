@@ -1,16 +1,39 @@
-#include "system.hpp"
+#include "System.hpp"
+
+unsigned FNAtF::readSave(const std::string& path)
+{
+    std::ifstream file(path);
+    unsigned progress = 0;
+    if (file) { file>>progress; }
+    else { save(path, 0); }
+    if (progress > 6)
+    {
+        progress = 0;
+        save(path, 0);
+    }
+    return progress;
+}
+void FNAtF::save(const std::string& path, unsigned night)
+{
+    std::ofstream file(path, std::ios::trunc);
+    if (file) { file<<night; }
+    else { throw GameError("Failed to open save file."); }
+}
+
+FNAtF::GameError::GameError(const std::string& msg) : message(msg) {}
+const char* FNAtF::GameError::what() const noexcept { return message.c_str(); }
 
 FNAtF::TexturesContainer::TexturesContainer()
 {
     for (const auto& path : _paths)
     {
-        if (!_data[path.second].loadFromFile(path.first)) { exit(1); }
+        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path: " + path.first); }
     }
 }
 const sf::Texture& FNAtF::TexturesContainer::getTexture(std::string name) const
 {
     if (_data.count(name) != 0) { return _data.at(name); }
-    exit(1);
+    throw GameError("Unable to get texture.");
 }
 
 FNAtF::Button::Button(const sf::Texture& mainTexture, const sf::Texture& inactiveTexture, const sf::Texture& pressTexture, sf::Vector2f pos)
@@ -44,6 +67,10 @@ void FNAtF::Button::update(const sf::Vector2f& mousePosition, bool isMousePresse
 void FNAtF::Button::draw(sf::RenderTarget& target) const { target.draw(_sprite); }
 FNAtF::status FNAtF::Button::getStatus() const { return _status; }
 void FNAtF::Button::deReActivate() { _isActive = !_isActive; }
+void FNAtF::Button::setPosition(sf::Vector2f pos)
+{
+    _sprite.setPosition(pos);
+}
 bool FNAtF::Button::cursorStatus(const sf::Vector2f& mousePosition)
 {
     if (_sprite.getGlobalBounds().contains(mousePosition)) { return true; }

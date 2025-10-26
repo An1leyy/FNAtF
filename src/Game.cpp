@@ -1,4 +1,5 @@
-#include "game.hpp"
+#include "Game.hpp"
+#include "System.hpp"
 
 bool FNAtF::isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight)
 {
@@ -86,7 +87,7 @@ FNAtF::Office::Office()
 {
     for (const auto& path : _paths)
     {
-        if (!_data[path.second].loadFromFile(path.first)) { exit(1); }
+        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path]:" + path.first); }
     }
 }
 void FNAtF::Office::setView(unsigned view)
@@ -223,6 +224,7 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
              _sprite.setTexture(_data["office" + std::to_string(_view)]);
              break;
     }
+    // std::cout<<_view<<std::endl;
 }
 void FNAtF::Office::draw(sf::RenderTarget& target)
 {
@@ -276,15 +278,15 @@ FNAtF::Monitor::Monitor()
 {
     for (const auto& path : _paths)
     {
-        if (!_data[path.second].loadFromFile(path.first)) { exit(1); }
+        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
     }
     _ui1.setTexture(_data["ui1"]);
     _ui2.setTexture(_data["ui2"]);
     _line.setTexture(_data["line"]);
 }
-void FNAtF::Monitor::addCam(FNAtF::Camera* cam)
+void FNAtF::Monitor::addCam(FNAtF::Camera& cam)
 {
-    _cams.push_back(cam);
+    _cams.push_back(std::ref(cam));
 }
 void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
 {
@@ -303,9 +305,9 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
     }
     else if (_isUp)
     {
-        _sprite.setTexture(_cams[_curCam - 1]->getTexture());
+        _sprite.setTexture(_cams[_curCam - 1].get().getTexture());
         target.draw(_sprite);
-        if (_cams[_curCam - 1]->isWorking())
+        if (_cams[_curCam - 1].get().isWorking())
         {
             _noise.setTexture(_data["noise" + std::to_string(_curNoise)]);
             target.draw(_noise);
@@ -399,16 +401,28 @@ void FNAtF::Monitor::update()
 }
 bool FNAtF::Monitor::getStatus() const { return _isUp; }
 
-FNAtF::Jumpscare::Jumpscare(std::string imagesPath, std::string soundPath)
+FNAtF::Jumpscare::Jumpscare(const std::string& imagesPath, const std::string& soundPath)
 {
     for (unsigned i = 1; i < 41; i++)
     {
         sf::Texture t;
-        if (i < 10) { if (!t.loadFromFile(imagesPath + "/000" + std::to_string(i) + ".png")) { exit(1); } }
-        else { if (!t.loadFromFile(imagesPath + "/00" + std::to_string(i) + ".png")) { exit(1); } }
+        if (i < 10)
+        {
+            if (!t.loadFromFile(imagesPath + "/000" + std::to_string(i) + ".png"))
+            {
+                throw GameError("Failed to open image file. File path:" + imagesPath + "/000" + std::to_string(i) + ".png");
+            }
+        }
+        else
+        {
+            if (!t.loadFromFile(imagesPath + "/00" + std::to_string(i) + ".png"))
+            {
+                throw GameError("Failed to open image file. File path:" + imagesPath + "/00" + std::to_string(i) + ".png");
+            }
+        }
         _data.push_back(t);
     }
-    if (!_buffer.loadFromFile(soundPath)) { exit(1); }
+    if (!_buffer.loadFromFile(soundPath)) { throw GameError("Failed to open sound file. File path:" + soundPath); }
     _sound.setBuffer(_buffer);
     _black.setScale(1920, 1080);
     _black.setFillColor(sf::Color::Black);
