@@ -1,4 +1,5 @@
 #pragma once
+#include "Constants.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
@@ -9,8 +10,6 @@
 #include <unordered_map>
 #include <fstream>
 #include <exception>
-
-const unsigned menuBGMoveSpeed = 10;
 
 namespace FNAtF
 {
@@ -158,6 +157,8 @@ namespace FNAtF
             unsigned _randomTime = 1000;
         public:
             MenuBG(const sf::Texture& bg1, const sf::Texture& bg2, const sf::Texture& bg3);
+            MenuBG(const MenuBG&) = delete;
+            MenuBG& operator=(const MenuBG&) = delete;
             void update();
             void draw(sf::RenderTarget& target);
     };

@@ -1,4 +1,5 @@
 #pragma once
+#include "Constants.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
@@ -8,9 +9,6 @@
 #include <string>
 #include <unordered_map>
 #include <functional>
-
-const unsigned hourLength = 86;
-const unsigned ventClosingTime = 40;
 
 namespace FNAtF
 {
@@ -136,6 +134,8 @@ namespace FNAtF
             sf::Clock _ventClock;
         public:
             Office();
+            Office(const Office&) = delete;
+            Office& operator=(const Office&) = delete;
             void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed,  bool monitorStatus);
             void setView(unsigned view);
             void left();
@@ -147,14 +147,14 @@ namespace FNAtF
     class Camera
     {
         private:
-            sf::Texture _cam;
-            sf::Texture _camA;
-            sf::Texture _camS;
-            sf::Texture _camB;
-            sf::Texture _camAS;
-            sf::Texture _camAB;
-            sf::Texture _camSB;
-            sf::Texture _camASB;
+            const sf::Texture& _cam;
+            const sf::Texture& _camA;
+            const sf::Texture& _camS;
+            const sf::Texture& _camB;
+            const sf::Texture& _camAS;
+            const sf::Texture& _camAB;
+            const sf::Texture& _camSB;
+            const sf::Texture& _camASB;
             bool _isWorking = true;
             WaitTimer WT;
         public:
@@ -224,6 +224,8 @@ namespace FNAtF
             unsigned _monitorAnim = 0;
         public:
             Monitor();
+            Monitor(const Monitor&) = delete;
+            Monitor& operator=(const Monitor&) = delete;
             void addCam(Camera& cam);
             void draw(sf::RenderTarget& target, unsigned currentNight);
             void use();
@@ -252,5 +254,68 @@ namespace FNAtF
             void update();
             void draw(sf::RenderTarget& target);
             JStatus getStatus() const;
+    };
+
+    class MinigameLocation
+    {
+        private:
+            unsigned _position;
+            /*
+                [1; 6] - комнаты
+                7 и 8 - левый и правый коридоры
+                9 - офис
+            */
+            unsigned _night;
+            sf::Sprite _sprite;
+            sf::Texture _room1;
+            sf::Texture _room2;
+            sf::Texture _room3;
+            sf::Texture _room4;
+            sf::Texture _room5;
+            sf::Texture _room6;
+            sf::Texture _hall1;
+            sf::Texture _hall2;
+            sf::Texture _office;
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/mgr1.png", "room1"},
+                {"../data/textures/mgr2.png", "room2"},
+                {"../data/textures/mgr3.png", "room3"},
+                {"../data/textures/mgr4.png", "room4"},
+                {"../data/textures/mgr5.png", "room5"},
+                {"../data/textures/mgr6.png", "room6"},
+                {"../data/textures/mgh1.png", "hall1"},
+                {"../data/textures/mgh2.png", "hall2"},
+                {"../data/textures/mgof.png", "office"}
+            };
+        public:
+            MinigameLocation();
+            MinigameLocation(const MinigameLocation&) = delete;
+            MinigameLocation& operator=(const MinigameLocation&) = delete;
+            void updateNight(unsigned night);
+            void right();
+            void left();
+            void up();
+            void down();
+            void update(sf::FloatRect characterBounds);
+            void draw(sf::RenderTarget& target);
+    };
+
+    class MinigameCharacter
+    {
+        private:
+            sf::Clock _timer;
+            sf::Sprite _sprite;
+            sf::Texture _rightTexture;
+            sf::Texture _leftTexture;
+            sf::Texture _upTexture;
+            sf::Texture _downTexture;
+        public:
+            MinigameCharacter();
+            MinigameCharacter(const MinigameCharacter&) = delete;
+            MinigameCharacter& operator=(const MinigameCharacter&) = delete;
+            sf::FloatRect getCharacterBounds() const;
+            void update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed);
+            void draw(sf::RenderTarget& target);
     };
 }

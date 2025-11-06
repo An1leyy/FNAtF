@@ -40,6 +40,7 @@ int main()
     unsigned currentNight = FNAtF::readSave("../data/saves/savefile.txt");
     unsigned currentNightTime = 0;
     bool isMousePressed = false;
+    Position inGamePosition = minigame;
 
     // Экран загрузки
     sf::Sprite loading;
@@ -53,7 +54,6 @@ int main()
     window.display(); 
 
     FNAtF::TexturesContainer textures;
-    Position inGamePosition = menu;
     sf::Sprite menuLogo(textures.getTexture("menuLogo"));
     menuLogo.setPosition(20, 25);
     sf::Sprite menuCredits(textures.getTexture("menuCredits"));
@@ -67,9 +67,12 @@ int main()
     menuStar.setPosition(716, 445);
 
     // Временное заполнение для миниигры
-    sf::Texture testt;
-    testt.loadFromFile("../data/textures/connectionlost.png");
-    sf::Sprite test(testt);
+    sf::Texture _MGEffect;
+    _MGEffect.loadFromFile("../data/textures/minigameeffect.png");
+    sf::Sprite MGEffect(_MGEffect);
+    FNAtF::MinigameLocation MGLocation;
+    FNAtF::MinigameCharacter MGCharacter;
+    MGLocation.updateNight(currentNight);
 
     // Создание фона для меню
     FNAtF::MenuBG bg(textures.getTexture("menuBg1"), textures.getTexture("menuBg2"), textures.getTexture("menuBg1"));
@@ -142,7 +145,7 @@ int main()
             {
                 inGamePosition = night;
                 menuMusic.stop();
-                newGameButton.update(mousePositon, isMousePressed);
+                continueButton.update(mousePositon, isMousePressed);
             }
 
             // Обработка кнопок на мониторе
@@ -208,9 +211,11 @@ int main()
             }
         }
 
-        // Обработка нажатий в офисе
+        // Обработка зажатий клавиш
         bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
         bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
+        bool WPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::W);
+        bool SPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::S);
         bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right);
         bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left);
 
@@ -302,11 +307,16 @@ int main()
                     if (nightClock.getHour() >= 6)
                     {
                         inGamePosition = minigame;
+                        MGLocation.updateNight(currentNight);
                     }
                 }
                 break;
             case minigame:
-                window.draw(test);
+                MGLocation.update(MGCharacter.getCharacterBounds());
+                MGLocation.draw(window);
+                MGCharacter.update(WPressed, SPressed, APressed, DPressed);
+                MGCharacter.draw(window);
+                window.draw(MGEffect);
                 break;
         }
         window.display();

@@ -87,7 +87,7 @@ FNAtF::Office::Office()
 {
     for (const auto& path : _paths)
     {
-        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path]:" + path.first); }
+        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
     }
 }
 void FNAtF::Office::setView(unsigned view)
@@ -224,7 +224,6 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
              _sprite.setTexture(_data["office" + std::to_string(_view)]);
              break;
     }
-    // std::cout<<_view<<std::endl;
 }
 void FNAtF::Office::draw(sf::RenderTarget& target)
 {
@@ -342,12 +341,12 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
                 break;
         }
         target.draw(_night);
-        if (_recTimer.getElapsedTime().asMilliseconds() >= 500)
+        if (_recTimer.getElapsedTime().asMilliseconds() >= recTickTime)
         {
             _rec.setTexture(_data["rec"]);
             _rec.setPosition(100, 100);
             target.draw(_rec);
-            if (_recTimer.getElapsedTime().asMilliseconds() >= 1000) { _recTimer.restart(); }
+            if (_recTimer.getElapsedTime().asMilliseconds() >= (recTickTime * 2)) { _recTimer.restart(); }
         }
     }
 }
@@ -377,7 +376,7 @@ void FNAtF::Monitor::update()
         _timerStatus = false;
         _prevStatus = _isUp;
     }
-    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 21)
+    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= monitorAnimMoveSpeed)
     {
         switch (_prevStatus)
         {
@@ -391,7 +390,7 @@ void FNAtF::Monitor::update()
                 break;
         }
     }
-    if (_noiseTimer.getElapsedTime().asMilliseconds() >= 25)
+    if (_noiseTimer.getElapsedTime().asMilliseconds() >= monitorAnimMoveSpeed)
     {
         ++_curNoise %= 8;
         _noiseTimer.restart();
@@ -403,7 +402,7 @@ bool FNAtF::Monitor::getStatus() const { return _isUp; }
 
 FNAtF::Jumpscare::Jumpscare(const std::string& imagesPath, const std::string& soundPath)
 {
-    for (unsigned i = 1; i < 41; i++)
+    for (unsigned i = 1; i < jumpscareFramesCount + 1; i++)
     {
         sf::Texture t;
         if (i < 10)
@@ -453,7 +452,7 @@ void FNAtF::Jumpscare::update()
             _isAttack = true;
             _timer.restart();
         }
-        if (_isAttack && (_timer.getElapsedTime().asMilliseconds() >= 35) && (_curFrame < 40))
+        if (_isAttack && (_timer.getElapsedTime().asMilliseconds() >= jumpscareAnimSpeed) && (_curFrame < jumpscareFramesCount))
         {
             if (_curFrame == 8 && !_isSoundPlayed)
             {
@@ -462,7 +461,7 @@ void FNAtF::Jumpscare::update()
             }
             _curFrame++;
             _timer.restart();
-            if (_curFrame == 40) { _status = FNAtF::JStatus::end; }
+            if (_curFrame == jumpscareFramesCount) { _status = FNAtF::JStatus::end; }
         }
     }
 }
@@ -486,3 +485,219 @@ void FNAtF::Jumpscare::draw(sf::RenderTarget& target)
     }
 }
 FNAtF::JStatus FNAtF::Jumpscare::getStatus() const { return _status; }
+
+FNAtF::MinigameLocation::MinigameLocation()
+{
+    for (const auto& path : _paths)
+    {
+        if (path.second == "room1")
+        {
+            if (!_room1.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "room2")
+        {
+            if (!_room2.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "room3")
+        {
+            if (!_room3.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "room4")
+        {
+            if (!_room4.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "room5")
+        {
+            if (!_room5.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "room6")
+        {
+            if (!_room6.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "hall1")
+        {
+            if (!_hall1.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "hall2")
+        {
+            if (!_hall2.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "office")
+        {
+            if (!_office.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else { throw GameError("Unknown name to open image file. File path:" + path.first); }
+    }
+}
+void FNAtF::MinigameLocation::updateNight(unsigned night)
+{
+    _night = night;
+    switch(_night)
+    {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            _position = 2;
+            _sprite.setTexture(_room2);
+            break;
+    }
+}
+void FNAtF::MinigameLocation::right()
+{
+    switch(_position)
+    {
+        case 3:
+            _position = 4;
+            _sprite.setTexture(_room4);
+            break;
+        case 5:
+            _position = 6;
+            _sprite.setTexture(_room6);
+            break;
+        case 9:
+            _position = 8;
+            _sprite.setTexture(_office);
+            break;
+        case 7:
+            _position = 9;
+            _sprite.setTexture(_office);
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::MinigameLocation::left()
+{
+    switch(_position)
+    {
+        case 4:
+            _position = 3;
+            _sprite.setTexture(_room3);
+            break;
+        case 6:
+            _position = 5;
+            _sprite.setTexture(_room5);
+            break;
+        case 8:
+            _position = 9;
+            _sprite.setTexture(_office);
+            break;
+        case 9:
+            _position = 7;
+            _sprite.setTexture(_hall1);
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::MinigameLocation::up()
+{
+    switch(_position)
+    {
+        case 3:
+            _position = 1;
+            _sprite.setTexture(_room1);
+            break;
+        case 4:
+            _position = 2;
+            _sprite.setTexture(_room2);
+            break;
+        case 5:
+            _position = 3;
+            _sprite.setTexture(_room3);
+            break;
+        case 7:
+            _position = 5;
+            _sprite.setTexture(_room5);
+            break;
+        case 8:
+            _position = 6;
+            _sprite.setTexture(_room6);
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::MinigameLocation::down()
+{
+    switch(_position)
+    {
+        case 1:
+            _position = 3;
+            _sprite.setTexture(_room3);
+            break;
+        case 2:
+            _position = 4;
+            _sprite.setTexture(_room4);
+            break;
+        case 3:
+            _position = 5;
+            _sprite.setTexture(_room5);
+            break;
+        case 5:
+            _position = 7;
+            _sprite.setTexture(_hall1);
+            break;
+        case 6:
+            _position = 8;
+            _sprite.setTexture(_hall2);
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::MinigameLocation::update(sf::FloatRect characterBounds)
+{
+    if (characterBounds.left >= 1920) { right(); }
+    if (characterBounds.top >= 1080) { down(); }
+    if ((characterBounds.top + characterBounds.height) <= 0) { up(); }
+    if ((characterBounds.left + characterBounds.width) <= 0) { left(); }
+}
+void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_sprite); }
+
+FNAtF::MinigameCharacter::MinigameCharacter()
+{
+    _upTexture.loadFromFile("../data/textures/character.png");
+    _downTexture.loadFromFile("../data/textures/character.png");
+    _leftTexture.loadFromFile("../data/textures/character.png");
+    _rightTexture.loadFromFile("../data/textures/character.png");
+    _sprite.setPosition(960, 540);
+    _sprite.setTexture(_downTexture);
+}
+sf::FloatRect FNAtF::MinigameCharacter::getCharacterBounds() const { return _sprite.getGlobalBounds(); }
+void FNAtF::MinigameCharacter::update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed)
+{
+    if (getCharacterBounds().left >= 1920) { _sprite.setPosition(0, _sprite.getPosition().y); }
+    if (getCharacterBounds().top >= 1080) { _sprite.setPosition(_sprite.getPosition().x, 0); }
+    if ((getCharacterBounds().top + getCharacterBounds().height) <= 0) { _sprite.setPosition(_sprite.getPosition().x, 1080 - getCharacterBounds().height); }
+    if ((getCharacterBounds().left + getCharacterBounds().width) <= 0) { _sprite.setPosition(1920 - getCharacterBounds().width, _sprite.getPosition().y); }
+
+    // Движение
+    if (isWPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
+    {
+        _sprite.move(0, -1 * static_cast<int>(minigameCharacterMovePixels));
+        _sprite.setTexture(_upTexture);
+    }
+    if (isSPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
+    {
+        _sprite.move(0, minigameCharacterMovePixels);
+        _sprite.setTexture(_downTexture);
+    }
+    if (isAPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
+    {
+        _sprite.move(-1 * static_cast<int>(minigameCharacterMovePixels), 0);
+        _sprite.setTexture(_leftTexture);
+    }
+    if (isDPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
+    {
+        _sprite.move(minigameCharacterMovePixels, 0);
+        _sprite.setTexture(_rightTexture);
+    }
+    if (_timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime) { _timer.restart(); }
+
+    // std::cout<<_sprite.getPosition().x<<' '<<_sprite.getPosition().y<<std::endl;
+}
+void FNAtF::MinigameCharacter::draw(sf::RenderTarget& target) { target.draw(_sprite); }
