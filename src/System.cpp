@@ -151,3 +151,25 @@ void FNAtF::MenuBG::draw(sf::RenderTarget& target)
     }
     target.draw(_black);
 }
+
+FNAtF::Collision::Collision(sf::Vector2f leftTop, sf::Vector2f rightBot) : _leftTop(leftTop), _rightBot(rightBot) {}
+FNAtF::Side FNAtF::Collision::checkCollision(sf::FloatRect getCharacterBounds) const
+{
+    auto characterLeftTopX = getCharacterBounds.left;
+    auto characterLeftTopY = getCharacterBounds.top;
+    auto characterRightBotX = getCharacterBounds.left + getCharacterBounds.width;
+    auto characterRightBotY = getCharacterBounds.top + getCharacterBounds.height;
+    if ((characterLeftTopX < _rightBot.x) && (characterRightBotX > _leftTop.x) && (characterLeftTopY < _rightBot.y) && (characterRightBotY > _leftTop.y))
+    {
+        auto overlapLeft = characterRightBotX - _leftTop.x;
+        auto overlapRight = _rightBot.x - characterLeftTopX;
+        auto overlapDown = characterRightBotY - _leftTop.y;
+        auto overlapUp = _rightBot.y - characterLeftTopY;
+        auto minimumOverlap = std::min({overlapLeft, overlapRight, overlapDown, overlapUp});
+        if (minimumOverlap == overlapLeft) { return left; }
+        else if (minimumOverlap == overlapRight) { return right; }
+        else if (minimumOverlap == overlapUp) { return up; }
+        else if (minimumOverlap == overlapDown) { return down; }
+    }
+    return none;
+}

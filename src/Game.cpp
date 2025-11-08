@@ -1,5 +1,4 @@
 #include "Game.hpp"
-#include "System.hpp"
 
 bool FNAtF::isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight)
 {
@@ -17,10 +16,7 @@ void FNAtF::WaitTimer::wait(unsigned time)
 }
 bool FNAtF::WaitTimer::status()
 {
-    if (_waitTimer.getElapsedTime().asMilliseconds() >= _waitTo)
-    {
-        return _waitTimerStatus = false;
-    }
+    if (_waitTimer.getElapsedTime().asMilliseconds() >= _waitTo) { return _waitTimerStatus = false; }
     return true;
 }
 
@@ -102,7 +98,7 @@ void FNAtF::Office::left()
         _timer.restart();
         _timerStatus = true;
         _view++;
-        _side = FNAtF::Move::left;
+        _side = FNAtF::Side::left;
     }
 }
 void FNAtF::Office::right()
@@ -114,7 +110,7 @@ void FNAtF::Office::right()
         _timerStatus = true;
         if (_view == 0) { _view = 19;}
         else { _view--; }
-        _side = FNAtF::Move::right;
+        _side = FNAtF::Side::right;
     }
 }
 void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed, bool monitorStatus)
@@ -130,11 +126,11 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
     {
         switch (_side)
         {
-            case FNAtF::Move::right:
+            case FNAtF::Side::right:
                 --_view %= 20;
                 _timer.restart();
                 break;
-            case FNAtF::Move::left:
+            case FNAtF::Side::left:
                 ++_view %= 20;
                 _timer.restart();
                 break;
@@ -540,7 +536,7 @@ void FNAtF::MinigameLocation::updateNight(unsigned night)
         case 4:
         case 5:
         case 6:
-            _position = 2;
+            _position = room2;
             _sprite.setTexture(_room2);
             break;
     }
@@ -549,20 +545,20 @@ void FNAtF::MinigameLocation::right()
 {
     switch(_position)
     {
-        case 3:
-            _position = 4;
+        case room3:
+            _position = room4;
             _sprite.setTexture(_room4);
             break;
-        case 5:
-            _position = 6;
+        case room5:
+            _position = room6;
             _sprite.setTexture(_room6);
             break;
-        case 9:
-            _position = 8;
+        case office:
+            _position = hall2;
             _sprite.setTexture(_office);
             break;
-        case 7:
-            _position = 9;
+        case hall1:
+            _position = office;
             _sprite.setTexture(_office);
             break;
         default:
@@ -573,20 +569,20 @@ void FNAtF::MinigameLocation::left()
 {
     switch(_position)
     {
-        case 4:
-            _position = 3;
+        case room4:
+            _position = room3;
             _sprite.setTexture(_room3);
             break;
-        case 6:
-            _position = 5;
+        case room6:
+            _position = room5;
             _sprite.setTexture(_room5);
             break;
-        case 8:
-            _position = 9;
+        case hall2:
+            _position = office;
             _sprite.setTexture(_office);
             break;
-        case 9:
-            _position = 7;
+        case office:
+            _position = hall1;
             _sprite.setTexture(_hall1);
             break;
         default:
@@ -597,24 +593,24 @@ void FNAtF::MinigameLocation::up()
 {
     switch(_position)
     {
-        case 3:
-            _position = 1;
+        case room3:
+            _position = room1;
             _sprite.setTexture(_room1);
             break;
-        case 4:
-            _position = 2;
+        case room4:
+            _position = room2;
             _sprite.setTexture(_room2);
             break;
-        case 5:
-            _position = 3;
+        case room5:
+            _position = room3;
             _sprite.setTexture(_room3);
             break;
-        case 7:
-            _position = 5;
+        case hall1:
+            _position = room5;
             _sprite.setTexture(_room5);
             break;
-        case 8:
-            _position = 6;
+        case hall2:
+            _position = room6;
             _sprite.setTexture(_room6);
             break;
         default:
@@ -625,36 +621,42 @@ void FNAtF::MinigameLocation::down()
 {
     switch(_position)
     {
-        case 1:
-            _position = 3;
+        case room1:
+            _position = room3;
             _sprite.setTexture(_room3);
             break;
-        case 2:
-            _position = 4;
+        case room2:
+            _position = room4;
             _sprite.setTexture(_room4);
             break;
-        case 3:
-            _position = 5;
+        case room3:
+            _position = room5;
             _sprite.setTexture(_room5);
             break;
-        case 5:
-            _position = 7;
+        case room5:
+            _position = hall1;
             _sprite.setTexture(_hall1);
             break;
-        case 6:
-            _position = 8;
+        case room6:
+            _position = hall2;
             _sprite.setTexture(_hall2);
             break;
         default:
             break;
     }
 }
-void FNAtF::MinigameLocation::update(sf::FloatRect characterBounds)
+void FNAtF::MinigameLocation::update(MinigameCharacter& character)
 {
-    if (characterBounds.left >= 1920) { right(); }
-    if (characterBounds.top >= 1080) { down(); }
-    if ((characterBounds.top + characterBounds.height) <= 0) { up(); }
-    if ((characterBounds.left + characterBounds.width) <= 0) { left(); }
+    if (character.getCharacterBounds().left >= 1920) { right(); }
+    if (character.getCharacterBounds().top >= 1080) { down(); }
+    if ((character.getCharacterBounds().top + character.getCharacterBounds().height) <= 0) { up(); }
+    if ((character.getCharacterBounds().left + character.getCharacterBounds().width) <= 0) { left(); }
+
+    // Проверка коллизий
+    for (const auto& i : _collisionsData[_position])
+    {
+        character.stop(i.checkCollision(character.getCharacterBounds()));
+    }
 }
 void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_sprite); }
 
@@ -698,6 +700,25 @@ void FNAtF::MinigameCharacter::update(bool isWPressed, bool isSPressed, bool isA
     }
     if (_timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime) { _timer.restart(); }
 
-    // std::cout<<_sprite.getPosition().x<<' '<<_sprite.getPosition().y<<std::endl;
 }
 void FNAtF::MinigameCharacter::draw(sf::RenderTarget& target) { target.draw(_sprite); }
+void FNAtF::MinigameCharacter::stop(FNAtF::Side stopSide)
+{
+    switch (stopSide)
+    {
+        case right:
+            _sprite.move(static_cast<int>(minigameCharacterMovePixels), 0);
+            break;
+        case left:
+            _sprite.move(-1 * static_cast<int>(minigameCharacterMovePixels), 0);
+            break;
+        case up:
+            _sprite.move(0, static_cast<int>(minigameCharacterMovePixels));
+            break;
+        case down:
+            _sprite.move(0, -1 * static_cast<int>(minigameCharacterMovePixels));
+            break;
+        default:
+            break;
+    }
+}

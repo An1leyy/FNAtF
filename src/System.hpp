@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <fstream>
 #include <exception>
+#include <algorithm>
 
 namespace FNAtF
 {
@@ -18,6 +19,15 @@ namespace FNAtF
         main,
         inactive,
         press
+    };
+
+    enum Side
+    {
+        none,
+        right,
+        left,
+        up,
+        down
     };
 
     unsigned readSave(const std::string& path);
@@ -161,5 +171,15 @@ namespace FNAtF
             MenuBG& operator=(const MenuBG&) = delete;
             void update();
             void draw(sf::RenderTarget& target);
+    };
+
+    class Collision
+    {
+        private:
+            sf::Vector2f _leftTop;
+            sf::Vector2f _rightBot;
+        public:
+            Collision(sf::Vector2f leftTop, sf::Vector2f rightBot);
+            Side checkCollision(sf::FloatRect getCharacterBounds) const;
     };
 }

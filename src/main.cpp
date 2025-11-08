@@ -312,7 +312,7 @@ int main()
                 }
                 break;
             case minigame:
-                MGLocation.update(MGCharacter.getCharacterBounds());
+                MGLocation.update(MGCharacter);
                 MGLocation.draw(window);
                 MGCharacter.update(WPressed, SPressed, APressed, DPressed);
                 MGCharacter.draw(window);

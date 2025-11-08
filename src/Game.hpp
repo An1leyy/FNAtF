@@ -1,5 +1,6 @@
 #pragma once
 #include "Constants.hpp"
+#include "System.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
@@ -12,19 +13,24 @@
 
 namespace FNAtF
 {
-    enum Move
-    {
-        right,
-        left,
-        up,
-        down
-    };
-
     enum JStatus
     {
         waiting,
         playing,
         end
+    };
+
+    enum Rooms
+    {
+        room1 = 1,
+        room2,
+        room3,
+        room4,
+        room5,
+        room6,
+        hall1,
+        hall2,
+        office
     };
 
     bool isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight);
@@ -122,7 +128,7 @@ namespace FNAtF
             bool _timerStatus = false;
             bool _isAvailableToRotate = true;
             sf::Sprite _sprite;
-            Move _side;
+            Side _side;
             unsigned _view = 0;
             WaitTimer WT;
             unsigned _vent1 = 0;
@@ -256,15 +262,29 @@ namespace FNAtF
             JStatus getStatus() const;
     };
 
+    class MinigameCharacter
+    {
+        private:
+            sf::Clock _timer;
+            sf::Sprite _sprite;
+            sf::Texture _rightTexture;
+            sf::Texture _leftTexture;
+            sf::Texture _upTexture;
+            sf::Texture _downTexture;
+        public:
+            MinigameCharacter();
+            MinigameCharacter(const MinigameCharacter&) = delete;
+            MinigameCharacter& operator=(const MinigameCharacter&) = delete;
+            sf::FloatRect getCharacterBounds() const;
+            void update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed);
+            void draw(sf::RenderTarget& target);
+            void stop(Side stopSide);
+    };
+
     class MinigameLocation
     {
         private:
-            unsigned _position;
-            /*
-                [1; 6] - комнаты
-                7 и 8 - левый и правый коридоры
-                9 - офис
-            */
+            Rooms _position;
             unsigned _night;
             sf::Sprite _sprite;
             sf::Texture _room1;
@@ -288,6 +308,26 @@ namespace FNAtF
                 {"../data/textures/mgh2.png", "hall2"},
                 {"../data/textures/mgof.png", "office"}
             };
+            std::unordered_map<Rooms, std::vector<Collision>> _collisionsData =
+            {
+                {room1, {Collision({384, 0}, {1919, 59}), Collision({1792, 0}, {1919, 1079}), Collision({384, 0}, {511, 539}),
+                Collision({384, 480}, {1479, 539}), Collision({837, 540}, {961, 1079}), Collision({837, 1020}, {1151, 1100}),
+                Collision({1536, 1020}, {1919, 1100})}},
+                {room2, {Collision({0, 0}, {1919, 59}), Collision({0, 0}, {127, 1100}), Collision({1792, 0}, {1919, 1100})}},
+                {room3, {Collision({0, -100}, {1151, 59}), Collision({1536, 0}, {1919, 59}), Collision({0, -100}, {127, 1079}),
+                Collision({1792, 780}, {2000, 1079}), Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}),
+                Collision({1792, 0}, {2000, 299})}},
+                {room4, {Collision({-100, -100}, {127, 299}), Collision({1792, -100}, {1919, 1079}), Collision({-100, 780}, {127, 1079}),
+                Collision({0, 1020}, {1919, 1079})}},
+                {room5, {Collision({0, 0}, {127, 1100}), Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}),
+                Collision({0, -100}, {724, 59}), Collision({1195, -100}, {1919, 59}), Collision({1792, 780}, {2000, 1079}),
+                Collision({1792, 0}, {2000, 299})}},
+                {room6, {Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}), Collision({1792, 0}, {1919, 1100}),
+                Collision({0, 0}, {1919, 59}), Collision({-100, -100}, {127, 299}), Collision({-100, 780}, {127, 1079})}},
+                {hall1, {}},
+                {hall2, {}},
+                {office, {}}
+            };
         public:
             MinigameLocation();
             MinigameLocation(const MinigameLocation&) = delete;
@@ -297,25 +337,7 @@ namespace FNAtF
             void left();
             void up();
             void down();
-            void update(sf::FloatRect characterBounds);
-            void draw(sf::RenderTarget& target);
-    };
-
-    class MinigameCharacter
-    {
-        private:
-            sf::Clock _timer;
-            sf::Sprite _sprite;
-            sf::Texture _rightTexture;
-            sf::Texture _leftTexture;
-            sf::Texture _upTexture;
-            sf::Texture _downTexture;
-        public:
-            MinigameCharacter();
-            MinigameCharacter(const MinigameCharacter&) = delete;
-            MinigameCharacter& operator=(const MinigameCharacter&) = delete;
-            sf::FloatRect getCharacterBounds() const;
-            void update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed);
+            void update(MinigameCharacter& character);
             void draw(sf::RenderTarget& target);
     };
 }
