@@ -14,7 +14,14 @@
 
 namespace FNAtF
 {
-    enum status
+    enum CutsceneStatus
+    {
+        waiting,
+        playing,
+        end
+    };
+
+    enum Status
     {
         main,
         inactive,
@@ -28,6 +35,36 @@ namespace FNAtF
         left,
         up,
         down
+    };
+
+    enum Animatronic
+    {
+        Snowman,
+        Bear,
+        Cat
+    };
+
+    enum Cam
+    {
+        cam,
+        camA,
+        camS,
+        camB,
+        camAS,
+        camAB,
+        camSB,
+        camASB
+    };
+
+    class WaitTimer
+    {
+        private:
+            bool _waitTimerStatus = false;
+            unsigned _waitTo = 0;
+            sf::Clock _waitTimer;
+        public:
+            void wait(unsigned time);
+            bool status();
     };
 
     unsigned readSave(const std::string& path);
@@ -139,14 +176,14 @@ namespace FNAtF
             sf::Texture _inactiveTexture;
             sf::Texture _pressTexture;
             sf::Sprite _sprite;
-            status _status = main;
+            Status _status = main;
             bool _isActive = true;
         public:
             Button() = delete;
             Button(const sf::Texture& mainTexture, const sf::Texture& inactiveTexture, const sf::Texture& pressTexture, sf::Vector2f pos);
             void update(const sf::Vector2f& mousePosition, bool isMousePressed);
             void draw(sf::RenderTarget& target) const;
-            status getStatus() const;
+            Status getStatus() const;
             void deReActivate();
             void setPosition(sf::Vector2f pos);
             bool cursorStatus(const sf::Vector2f& mousePosition);
@@ -181,5 +218,61 @@ namespace FNAtF
         public:
             Collision(sf::Vector2f leftTop, sf::Vector2f rightBot);
             Side checkCollision(sf::FloatRect getCharacterBounds) const;
+    };
+
+    class NightStartCutscene
+    {
+        private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/news.png", "newspaper"},
+                {"../data/textures/night1screen.png", "night1screen"},
+                {"../data/textures/night2screen.png", "night2screen"},
+                {"../data/textures/night3screen.png", "night3screen"},
+                {"../data/textures/night4screen.png", "night4screen"},
+                {"../data/textures/night5screen.png", "night5screen"}
+            };
+            std::unordered_map<std::string, sf::Texture> _data;
+            sf::Clock _timer;
+            CutsceneStatus _status = CutsceneStatus::waiting;
+            unsigned _currentNight;
+            sf::Sprite _mainSprite;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            unsigned _blackTransparency;
+            bool _newspaperStatus = true;
+            bool _nightScreenStatus = true;
+        public:
+            NightStartCutscene();
+            NightStartCutscene(const NightStartCutscene&) = delete;
+            NightStartCutscene& operator=(const NightStartCutscene&) = delete;
+            void play(unsigned currentNight);
+            void reset();
+            void update();
+            void draw(sf::RenderTarget& target);
+            CutsceneStatus getStatus() const;
+    };
+
+    class NightEndCutscene
+    {
+        private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/6am.png", "6am"}
+            };
+            std::unordered_map<std::string, sf::Texture> _data;
+            sf::Clock _timer;
+            CutsceneStatus _status = CutsceneStatus::waiting;
+            sf::Sprite _mainSprite;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            unsigned _alarmClock = 0;
+        public:
+            NightEndCutscene();
+            NightEndCutscene(const NightEndCutscene&) = delete;
+            NightEndCutscene& operator=(const NightEndCutscene&) = delete;
+            void play();
+            void reset();
+            void update();
+            void draw(sf::RenderTarget& target);
+            CutsceneStatus getStatus() const;
     };
 }

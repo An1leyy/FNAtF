@@ -13,7 +13,8 @@ enum Position
 {
     menu,
     night,
-    minigame
+    minigame,
+    cutscene
 };
 
 const float soundVolume = 0.1;
@@ -40,7 +41,7 @@ int main()
     unsigned currentNight = FNAtF::readSave("../data/saves/savefile.txt");
     unsigned currentNightTime = 0;
     bool isMousePressed = false;
-    Position inGamePosition = minigame;
+    Position inGamePosition = menu;
 
     // Экран загрузки
     sf::Sprite loading;
@@ -72,10 +73,10 @@ int main()
     sf::Sprite MGEffect(_MGEffect);
     FNAtF::MinigameLocation MGLocation;
     FNAtF::MinigameCharacter MGCharacter;
-    MGLocation.updateNight(currentNight);
 
     // Создание фона для меню
     FNAtF::MenuBG bg(textures.getTexture("menuBg1"), textures.getTexture("menuBg2"), textures.getTexture("menuBg1"));
+    FNAtF::NightStartCutscene nightCutscene;
 
     // Создание кнопок
     FNAtF::Button newGameButton(textures.getTexture("newGame"), textures.getTexture("newGame"), textures.getTexture("newGame"), {220, 674});
@@ -100,6 +101,7 @@ int main()
     // Создание часов ночи
     FNAtF::NightClock nightClock(textures.getTexture("12am"), textures.getTexture("1am"), textures.getTexture("2am"),
     textures.getTexture("3am"), textures.getTexture("4am"), textures.getTexture("5am"));
+    FNAtF::NightEndCutscene nightEnd;
 
     // Создание монитора и камер
     FNAtF::Monitor monitor;
@@ -132,29 +134,31 @@ int main()
         while (window.pollEvent(event))
         {
             // Обработка кнопок в меню
-            if (quitButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { window.close(); }
-            if (newGameButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
+            if (quitButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == menu) { window.close(); }
+            if (newGameButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == menu)
             {
                 currentNight = 1;
                 FNAtF::save("../data/saves/savefile.txt", 1);
-                inGamePosition = night;
+                inGamePosition = cutscene;
+                nightCutscene.play(0);
                 menuMusic.stop();
-                newGameButton.update(mousePositon, isMousePressed);
+                // newGameButton.update(mousePositon, isMousePressed);
             }
-            if (continueButton.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased)
+            if (continueButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == menu)
             {
-                inGamePosition = night;
+                inGamePosition = cutscene;
+                nightCutscene.play(currentNight);
                 menuMusic.stop();
-                continueButton.update(mousePositon, isMousePressed);
+                // continueButton.update(mousePositon, isMousePressed);
             }
 
             // Обработка кнопок на мониторе
-            if (cam1.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(1); }
-            if (cam2.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(2); }
-            if (cam3.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(3); }
-            if (cam4.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(4); }
-            if (cam5.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(5); }
-            if (cam6.getStatus() == FNAtF::status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(6); }
+            if (cam1.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(1); }
+            if (cam2.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(2); }
+            if (cam3.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(3); }
+            if (cam4.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(4); }
+            if (cam5.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(5); }
+            if (cam6.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(6); }
             
             // Обработка остального
             switch (event.type)
@@ -174,6 +178,7 @@ int main()
                         case sf::Keyboard::Escape:
                             window.close();
                             break;
+                        //
                         case sf::Keyboard::J:
                             if (monitor.getStatus())
                             {
@@ -186,8 +191,9 @@ int main()
                         case sf::Keyboard::K:
                             snowmanJS.reset();
                             break;
+                        //
                         case sf::Keyboard::Space:
-                            if (inGamePosition == night && snowmanJS.getStatus() != FNAtF::JStatus::playing)
+                            if (inGamePosition == night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing)
                             {
                                 monitor.use();
                                 isMousePressed = false;
@@ -285,7 +291,7 @@ int main()
                     office.draw(window);
                     snowmanJS.update();
                     snowmanJS.draw(window);
-                    monitor.update();
+                    monitor.update(mousePositon, isMousePressed);
                     monitor.draw(window, currentNight);
                     if (monitor.getStatus())
                     {
@@ -306,8 +312,12 @@ int main()
                     nightClock.draw(monitor.getStatus(), window);
                     if (nightClock.getHour() >= 6)
                     {
-                        inGamePosition = minigame;
-                        MGLocation.updateNight(currentNight);
+                        inGamePosition = cutscene;
+                        if (currentNight < 6) { currentNight++; }
+                        FNAtF::save("../data/saves/savefile.txt", currentNight);
+                        nightEnd.play();
+                        snowmanJS.reset();
+                        nightClock.restart();
                     }
                 }
                 break;
@@ -317,6 +327,23 @@ int main()
                 MGCharacter.update(WPressed, SPressed, APressed, DPressed);
                 MGCharacter.draw(window);
                 window.draw(MGEffect);
+                break;
+            case cutscene:
+                nightCutscene.update();
+                nightCutscene.draw(window);
+                if (nightCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                {
+                    inGamePosition = night;
+                    nightCutscene.reset();
+                }
+                nightEnd.update();
+                nightEnd.draw(window);
+                if (nightEnd.getStatus() == FNAtF::CutsceneStatus::end)
+                {
+                    inGamePosition = minigame;
+                    nightEnd.reset();
+                    MGLocation.updateNight(currentNight);
+                }
                 break;
         }
         window.display();

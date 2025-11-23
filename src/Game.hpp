@@ -13,13 +13,6 @@
 
 namespace FNAtF
 {
-    enum JStatus
-    {
-        waiting,
-        playing,
-        end
-    };
-
     enum Rooms
     {
         room1 = 1,
@@ -34,17 +27,6 @@ namespace FNAtF
     };
 
     bool isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight);
-
-    class WaitTimer
-    {
-        private:
-            bool _waitTimerStatus = false;
-            unsigned _waitTo = 0;
-            sf::Clock _waitTimer;
-        public:
-            void wait(unsigned time);
-            bool status();
-    };
 
     class NightClock
     {
@@ -161,6 +143,7 @@ namespace FNAtF
             const sf::Texture& _camAB;
             const sf::Texture& _camSB;
             const sf::Texture& _camASB;
+            Cam _curCam = cam;
             bool _isWorking = true;
             WaitTimer WT;
         public:
@@ -168,7 +151,13 @@ namespace FNAtF
             const sf::Texture& camSB, const sf::Texture& camASB);
             const sf::Texture& getTexture();
             bool isWorking();
+            void removeAlarm();
             void breakCam();
+            void switchAlarm();
+            void addSnowman();
+            void addBear();
+            void removeSnowman();
+            void removeBear();
     };
 
     class Monitor
@@ -206,7 +195,12 @@ namespace FNAtF
                 {"../data/textures/night3.png", "night3"},
                 {"../data/textures/night4.png", "night4"},
                 {"../data/textures/night5.png", "night5"},
-                {"../data/textures/cameraeffect.png", "line"}
+                {"../data/textures/cameraeffect.png", "line"},
+                {"../data/textures/consistent.png", "consistent"},
+                {"../data/textures/lower.png", "lower"},
+                {"../data/textures/lowering1.png", "lowering1"},
+                {"../data/textures/lowering2.png", "lowering2"},
+                {"../data/textures/lowering3.png", "lowering3"}
             };
             std::unordered_map<std::string, sf::Texture> _data;
             std::vector<std::reference_wrapper<Camera>> _cams;
@@ -219,15 +213,21 @@ namespace FNAtF
             sf::Sprite _rec;
             sf::Sprite _night;
             sf::Sprite _line;
+            sf::Sprite _fixButton;
             sf::Clock _timer;
             sf::Clock _noiseTimer;
             sf::Clock _recTimer;
+            sf::Clock _fixTimer;
             bool _timerStatus = false;
             bool _isUp = false;
             bool _prevStatus = false;
+            bool _isAlarmFixing = false;
+            unsigned _fixingFrame = 0;
             unsigned _curCam = 1;
             unsigned _curNoise = 0;
             unsigned _monitorAnim = 0;
+            unsigned _brokenCam = 0;
+            WaitTimer WT;
         public:
             Monitor();
             Monitor(const Monitor&) = delete;
@@ -236,7 +236,7 @@ namespace FNAtF
             void draw(sf::RenderTarget& target, unsigned currentNight);
             void use();
             void switchCam(unsigned num);
-            void update();
+            void update(sf::Vector2f mousePositon, bool isMousePressed);
             bool getStatus() const;
     };
 
@@ -247,7 +247,7 @@ namespace FNAtF
             sf::Sprite _sprite;
             sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
             sf::Clock _timer;
-            JStatus _status = JStatus::waiting;
+            CutsceneStatus _status = CutsceneStatus::waiting;
             bool _isAttack = false;
             unsigned _curFrame = 0;
             sf::SoundBuffer _buffer;
@@ -259,7 +259,7 @@ namespace FNAtF
             void reset();
             void update();
             void draw(sf::RenderTarget& target);
-            JStatus getStatus() const;
+            CutsceneStatus getStatus() const;
     };
 
     class MinigameCharacter
@@ -313,20 +313,29 @@ namespace FNAtF
                 {room1, {Collision({384, 0}, {1919, 59}), Collision({1792, 0}, {1919, 1079}), Collision({384, 0}, {511, 539}),
                 Collision({384, 480}, {1479, 539}), Collision({837, 540}, {961, 1079}), Collision({837, 1020}, {1151, 1100}),
                 Collision({1536, 1020}, {1919, 1100})}},
-                {room2, {Collision({0, 0}, {1919, 59}), Collision({0, 0}, {127, 1100}), Collision({1792, 0}, {1919, 1100})}},
+                {room2, {Collision({0, 0}, {1919, 59}), Collision({0, 0}, {127, 1100}), Collision({1792, 0}, {1919, 1100}),
+                Collision({784, 274}, {1791, 320}), Collision({0, 347}, {333, 875}), Collision({1484, 321}, {1791, 831})}},
                 {room3, {Collision({0, -100}, {1151, 59}), Collision({1536, 0}, {1919, 59}), Collision({0, -100}, {127, 1079}),
                 Collision({1792, 780}, {2000, 1079}), Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}),
-                Collision({1792, 0}, {2000, 299})}},
+                Collision({1792, 0}, {2000, 299}), Collision({867, 60}, {1051, 164})}},
                 {room4, {Collision({-100, -100}, {127, 299}), Collision({1792, -100}, {1919, 1079}), Collision({-100, 780}, {127, 1079}),
-                Collision({0, 1020}, {1919, 1079})}},
+                Collision({0, 1020}, {1919, 1079}), Collision({1619, 59}, {1919, 885}), Collision({431, 287}, {1426, 430}),
+                Collision({431, 647}, {1426, 790})}},
                 {room5, {Collision({0, 0}, {127, 1100}), Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}),
                 Collision({0, -100}, {724, 59}), Collision({1195, -100}, {1919, 59}), Collision({1792, 780}, {2000, 1079}),
-                Collision({1792, 0}, {2000, 299})}},
+                Collision({1792, 0}, {2000, 299}), Collision({128, 60}, {598, 201}), Collision({1270, 60}, {1791, 201}),
+                Collision({128, 491}, {1069, 681})}},
                 {room6, {Collision({1195, 1020}, {1919, 1100}), Collision({0, 1020}, {724, 1100}), Collision({1792, 0}, {1919, 1100}),
                 Collision({0, 0}, {1919, 59}), Collision({-100, -100}, {127, 299}), Collision({-100, 780}, {127, 1079})}},
-                {hall1, {}},
-                {hall2, {}},
-                {office, {}}
+                {hall1, {Collision({374, 0}, {511, 1079}), Collision({374, -100}, {724, 59}), Collision({1195, -100}, {1919, 59}),
+                Collision({374, 1020}, {1919, 1079}), Collision({1792, 780}, {2000, 1079}), Collision({1792, 0}, {2000, 299}),
+                Collision({1491, 60}, {1791, 238}), Collision({921, 921}, {1438, 1019})}},
+                {hall2, {Collision({0, -100}, {724, 59}), Collision({-100, -100}, {127, 299}), Collision({-100, 780}, {127, 1079}),
+                Collision({0, 1020}, {1545, 1080}), Collision({1195, -100}, {1545, 59}), Collision({1408, 0}, {1545, 1079}),
+                Collision({1253, 372}, {1407, 1019})}},
+                {office, {Collision({1792, 780}, {2000, 1079}), Collision({1792, 0}, {2000, 299}), Collision({-100, -100}, {127, 299}),
+                Collision({-100, 780}, {127, 1079}), Collision({0, 0}, {1919, 59}), Collision({0, 1020}, {1919, 1079}),
+                Collision({640, 60}, {1279, 335})}}
             };
         public:
             MinigameLocation();

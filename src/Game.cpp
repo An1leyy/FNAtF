@@ -5,21 +5,6 @@ bool FNAtF::isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f&
     return ((mousePos.x >= topLeft.x) && (mousePos.y >= topLeft.y) && (mousePos.x <= bottomRight.x) && (mousePos.y <= bottomRight.y));
 }
 
-void FNAtF::WaitTimer::wait(unsigned time)
-{
-    if (!_waitTimerStatus)
-    {
-        _waitTimer.restart();
-        _waitTimerStatus = true;
-        _waitTo = time;
-    }
-}
-bool FNAtF::WaitTimer::status()
-{
-    if (_waitTimer.getElapsedTime().asMilliseconds() >= _waitTo) { return _waitTimerStatus = false; }
-    return true;
-}
-
 FNAtF::NightClock::NightClock(const sf::Texture& am12, const sf::Texture& am1, const sf::Texture& am2, const sf::Texture& am3, const sf::Texture& am4, const sf::Texture& am5)
 {
     _data.push_back(am12);
@@ -257,7 +242,27 @@ const sf::Texture& camSB, const sf::Texture& camASB)
 : _cam(cam), _camA(camA), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB) {}
 const sf::Texture& FNAtF::Camera::getTexture()
 {
-    return _cam;
+    switch (_curCam)
+    {
+        case cam:
+            return _cam;
+        case camA:
+            return _camA;
+        case camAB:
+            return _camAB;
+        case camAS:
+            return _camAS;
+        case camASB:
+            return _camASB;
+        case camB:
+            return _camASB;
+        case camS:
+            return _camS;
+        case camSB:
+            return _camSB;
+        default:
+            return _cam;
+    }
 }
 bool FNAtF::Camera::isWorking()
 {
@@ -267,6 +272,138 @@ bool FNAtF::Camera::isWorking()
 void FNAtF::Camera::breakCam()
 {
     WT.wait(100);
+}
+void FNAtF::Camera::removeAlarm()
+{
+    switch (_curCam)
+    {
+        case camA:
+            _curCam = cam;
+            break;
+        case camAB:
+            _curCam = camB;
+            break;
+        case camAS:
+            _curCam = camS;
+            break;
+        case camASB:
+            _curCam = camSB;
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::switchAlarm()
+{
+    switch (_curCam)
+    {
+        case cam:
+            _curCam = camA;
+            break;
+        case camA:
+            _curCam = cam;
+            break;
+        case camAB:
+            _curCam = camB;
+            break;
+        case camAS:
+            _curCam = camS;
+            break;
+        case camASB:
+            _curCam = camSB;
+            break;
+        case camB:
+            _curCam = camAB;
+            break;
+        case camS:
+            _curCam = camAS;
+            break;
+        case camSB:
+            _curCam = camASB;
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::addSnowman()
+{
+    switch (_curCam)
+    {
+        case cam:
+            _curCam = camS;
+            break;
+        case camA:
+            _curCam = camAS;
+            break;
+        case camAB:
+            _curCam = camASB;
+            break;
+        case camB:
+            _curCam = camSB;
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::addBear()
+{
+    switch (_curCam)
+    {
+        case cam:
+            _curCam = camB;
+            break;
+        case camA:
+            _curCam = camAB;
+            break;
+        case camAS:
+            _curCam = camASB;
+            break;
+        case camS:
+            _curCam = camSB;
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::removeSnowman()
+{
+    switch (_curCam)
+    {
+        case camAS:
+            _curCam = camA;
+            break;
+        case camASB:
+            _curCam = camAB;
+            break;
+        case camS:
+            _curCam = cam;
+            break;
+        case camSB:
+            _curCam = camB;
+            break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::removeBear()
+{
+    switch (_curCam)
+    {
+        case camAB:
+            _curCam = camA;
+            break;
+        case camASB:
+            _curCam = camAS;
+            break;
+        case camB:
+            _curCam = cam;
+            break;
+        case camSB:
+            _curCam = camS;
+            break;
+        default:
+            break;
+    }
 }
 
 FNAtF::Monitor::Monitor()
@@ -278,6 +415,9 @@ FNAtF::Monitor::Monitor()
     _ui1.setTexture(_data["ui1"]);
     _ui2.setTexture(_data["ui2"]);
     _line.setTexture(_data["line"]);
+    _fixButton.setTexture(_data["consistent"]);
+    _fixButton.setPosition(465, 692);
+    // координаты кнопки: {633, 907}, {991, 971}
 }
 void FNAtF::Monitor::addCam(FNAtF::Camera& cam)
 {
@@ -300,7 +440,8 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
     }
     else if (_isUp)
     {
-        _sprite.setTexture(_cams[_curCam - 1].get().getTexture());
+        if (_cams[_curCam - 1].get().isWorking()) { _sprite.setTexture(_cams[_curCam - 1].get().getTexture()); }
+        else { _sprite.setTexture(_data["connection"]); }
         target.draw(_sprite);
         if (_cams[_curCam - 1].get().isWorking())
         {
@@ -344,6 +485,27 @@ void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
             target.draw(_rec);
             if (_recTimer.getElapsedTime().asMilliseconds() >= (recTickTime * 2)) { _recTimer.restart(); }
         }
+        if (_fixTimer.getElapsedTime().asMilliseconds() >= alarmFixTickTime)
+        {
+            ++_fixingFrame %= 3;
+            _fixTimer.restart();
+            if (_fixingFrame == 0 && _curCam == _brokenCam) { _cams[_brokenCam - 1].get().switchAlarm(); }
+        }
+        switch (_curCam)
+        {
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+                if (_brokenCam == _curCam)
+                {
+                    if (_isAlarmFixing) { _fixButton.setTexture(_data["lowering" + std::to_string(_fixingFrame + 1)]); }
+                    else { _fixButton.setTexture(_data["lower"]); }
+                }
+                else { _fixButton.setTexture(_data["consistent"]); }
+                target.draw(_fixButton);
+                break;
+        }
     }
 }
 void FNAtF::Monitor::use()
@@ -362,9 +524,9 @@ void FNAtF::Monitor::use()
 }
 void FNAtF::Monitor::switchCam(unsigned num)
 {
-    _curCam = num;
+    if (!_isAlarmFixing) { _curCam = num; }
 }
-void FNAtF::Monitor::update()
+void FNAtF::Monitor::update(sf::Vector2f mousePositon, bool isMousePressed)
 {
     if ((_monitorAnim == 0 || _monitorAnim == 6) && _timerStatus)
     {
@@ -393,6 +555,17 @@ void FNAtF::Monitor::update()
         _line.move(0, 10);
     }
     if (_line.getPosition().y >= 1097) { _line.setPosition(0, -16); }
+    if (isMouseInRectangle(mousePositon, {633, 907}, {991, 971}) && isMousePressed && !_isAlarmFixing && _brokenCam == _curCam)
+    {
+        _isAlarmFixing = true;
+        WT.wait(cameraFixingTime);
+    }
+    if (_isAlarmFixing && !WT.status())
+    {
+        _cams[_brokenCam - 1].get().removeAlarm();
+        _brokenCam = 0;
+        _isAlarmFixing = false;
+    }
 }
 bool FNAtF::Monitor::getStatus() const { return _isUp; }
 
@@ -424,9 +597,9 @@ FNAtF::Jumpscare::Jumpscare(const std::string& imagesPath, const std::string& so
 }
 void FNAtF::Jumpscare::play()
 {
-    if (_status == FNAtF::JStatus::waiting)
+    if (_status == FNAtF::CutsceneStatus::waiting)
     {
-        _status = FNAtF::JStatus::playing;
+        _status = FNAtF::CutsceneStatus::playing;
         _timer.restart();
     }
 }
@@ -435,12 +608,13 @@ void FNAtF::Jumpscare::reset()
     _timer.restart();
     _curFrame = 0;
     _isAttack = 0;
-    _status = FNAtF::JStatus::waiting;
+    _status = FNAtF::CutsceneStatus::waiting;
     _isSoundPlayed = false;
+    _sound.stop();
 }
 void FNAtF::Jumpscare::update()
 {
-    if (_status == FNAtF::JStatus::playing)
+    if (_status == FNAtF::CutsceneStatus::playing)
     {
         _sprite.setTexture(_data[_curFrame]);
         if (_timer.getElapsedTime().asMilliseconds() > 3700 && !_isAttack)
@@ -457,13 +631,13 @@ void FNAtF::Jumpscare::update()
             }
             _curFrame++;
             _timer.restart();
-            if (_curFrame == jumpscareFramesCount) { _status = FNAtF::JStatus::end; }
+            if (_curFrame == jumpscareFramesCount) { _status = FNAtF::CutsceneStatus::end; }
         }
     }
 }
 void FNAtF::Jumpscare::draw(sf::RenderTarget& target)
 {
-    if (_status == FNAtF::JStatus::playing)
+    if (_status == FNAtF::CutsceneStatus::playing)
     {
         if (_isAttack) { target.draw(_sprite); }
         else
@@ -480,7 +654,7 @@ void FNAtF::Jumpscare::draw(sf::RenderTarget& target)
         }
     }
 }
-FNAtF::JStatus FNAtF::Jumpscare::getStatus() const { return _status; }
+FNAtF::CutsceneStatus FNAtF::Jumpscare::getStatus() const { return _status; }
 
 FNAtF::MinigameLocation::MinigameLocation()
 {
@@ -555,7 +729,7 @@ void FNAtF::MinigameLocation::right()
             break;
         case office:
             _position = hall2;
-            _sprite.setTexture(_office);
+            _sprite.setTexture(_hall2);
             break;
         case hall1:
             _position = office;
