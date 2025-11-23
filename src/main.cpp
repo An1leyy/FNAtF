@@ -123,6 +123,7 @@ int main()
     FNAtF::Camera camera6(textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6bear"),
     textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
     monitor.addCam(camera6);
+    FNAtF::BreakingCams breakingCams(monitor);
 
     while (window.isOpen())
     {
@@ -291,6 +292,7 @@ int main()
                     office.draw(window);
                     snowmanJS.update();
                     snowmanJS.draw(window);
+                    breakingCams.update();
                     monitor.update(mousePositon, isMousePressed);
                     monitor.draw(window, currentNight);
                     if (monitor.getStatus())
@@ -334,6 +336,7 @@ int main()
                 if (nightCutscene.getStatus() == FNAtF::CutsceneStatus::end)
                 {
                     inGamePosition = night;
+                    breakingCams.reset();
                     nightCutscene.reset();
                 }
                 nightEnd.update();

@@ -17,4 +17,5 @@ namespace FNAtF
     constexpr unsigned alarmClockTickTime = 200;
     constexpr unsigned alarmFixTickTime = 350;
     constexpr unsigned cameraFixingTime = 10000;
+    constexpr unsigned alarmTime = 10000;
 }

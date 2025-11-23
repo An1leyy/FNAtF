@@ -65,6 +65,7 @@ namespace FNAtF
         public:
             void wait(unsigned time);
             bool status();
+            void reset();
     };
 
     unsigned readSave(const std::string& path);

@@ -568,6 +568,37 @@ void FNAtF::Monitor::update(sf::Vector2f mousePositon, bool isMousePressed)
     }
 }
 bool FNAtF::Monitor::getStatus() const { return _isUp; }
+void FNAtF::Monitor::breakCam(unsigned cam) { if (cam >= 2 && cam <= 5) { _brokenCam = cam; }}
+bool FNAtF::Monitor::isAlarmFixing() const { return _isAlarmFixing; }
+
+FNAtF::BreakingCams::BreakingCams(Monitor& monitor) : _monitor(std::ref(monitor)) {}
+void FNAtF::BreakingCams::update()
+{
+    if (_brokenCam == 0 && !WT.status())
+    {
+        _brokenCam = (rand() % 4) + 2;
+        WT.wait(alarmTime);
+        _monitor.get().breakCam(_brokenCam);
+    }
+    if (_brokenCam != 0 && WT.status() && _monitor.get().isAlarmFixing()) { fixCam(_brokenCam); }
+}
+void FNAtF::BreakingCams::fixCam(unsigned cam)
+{
+    _brokenCam = 0;
+    WT.reset();
+    WT.wait(cameraFixingTime + (rand() % 48000) + 12000);
+}
+bool FNAtF::BreakingCams::isGameEnd()
+{
+    if (_brokenCam != 0 && !WT.status()) { return true; }
+    return false;
+}
+void FNAtF::BreakingCams::reset()
+{
+    _brokenCam = 0;
+    WT.reset();
+    WT.wait((rand() % 48000) + 20000);
+}
 
 FNAtF::Jumpscare::Jumpscare(const std::string& imagesPath, const std::string& soundPath)
 {

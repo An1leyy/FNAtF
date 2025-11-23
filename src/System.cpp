@@ -14,6 +14,12 @@ bool FNAtF::WaitTimer::status()
     if (_waitTimer.getElapsedTime().asMilliseconds() >= _waitTo) { return _waitTimerStatus = false; }
     return true;
 }
+void FNAtF::WaitTimer::reset()
+{
+    _waitTimerStatus = false;
+    _waitTo = 0;
+    _waitTimer.restart();
+}
 
 unsigned FNAtF::readSave(const std::string& path)
 {

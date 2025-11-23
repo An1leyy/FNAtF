@@ -238,6 +238,25 @@ namespace FNAtF
             void switchCam(unsigned num);
             void update(sf::Vector2f mousePositon, bool isMousePressed);
             bool getStatus() const;
+            void breakCam(unsigned cam);
+            bool isAlarmFixing() const;
+    };
+
+    class BreakingCams
+    {
+        private:
+            std::vector<unsigned> _cams = {2, 3, 4, 5};
+            unsigned _brokenCam = 0;
+            WaitTimer WT;
+            std::reference_wrapper<Monitor> _monitor;
+        public:
+            BreakingCams(Monitor& monitor);
+            BreakingCams(const BreakingCams&) = delete;
+            BreakingCams& operator=(const BreakingCams&) = delete;
+            void update();
+            void fixCam(unsigned cam);
+            bool isGameEnd();
+            void reset();
     };
 
     class Jumpscare
