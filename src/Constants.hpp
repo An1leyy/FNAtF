@@ -1,4 +1,5 @@
 #pragma once
+#include <utility>
 
 namespace FNAtF
 {
@@ -18,4 +19,10 @@ namespace FNAtF
     constexpr unsigned alarmFixTickTime = 350;
     constexpr unsigned cameraFixingTime = 10000;
     constexpr unsigned alarmTime = 10000;
+    constexpr std::pair<unsigned, unsigned> botEasyMoveDelay = {12, 18};
+    constexpr std::pair<unsigned, unsigned> botNormalMoveDelay = {7, 12};
+    constexpr std::pair<unsigned, unsigned> botHardMoveDelay = {4, 8};
+    constexpr std::pair<unsigned, unsigned> botEasyBreakTime = {20, 35};
+    constexpr std::pair<unsigned, unsigned> botNormalBreakTime = {15, 25};
+    constexpr std::pair<unsigned, unsigned> botHardBreakTime = {10, 15};
 }

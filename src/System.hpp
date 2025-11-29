@@ -11,6 +11,7 @@
 #include <fstream>
 #include <exception>
 #include <algorithm>
+#include <utility>
 
 namespace FNAtF
 {
@@ -37,11 +38,11 @@ namespace FNAtF
         down
     };
 
-    enum Animatronic
+    enum BotDifficulty
     {
-        Snowman,
-        Bear,
-        Cat
+        easy,
+        normal,
+        hard
     };
 
     enum Cam

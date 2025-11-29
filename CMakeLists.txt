@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME}
     src/main.cpp
     src/System.cpp
     src/Game.cpp
+    src/Animatronics.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}

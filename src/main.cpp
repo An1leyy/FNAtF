@@ -8,6 +8,7 @@
 #include <SFML/Audio.hpp>
 #include "System.hpp"
 #include "Game.hpp"
+#include "Animatronics.hpp"
 
 enum Position
 {
@@ -125,6 +126,10 @@ int main()
     monitor.addCam(camera6);
     FNAtF::BreakingCams breakingCams(monitor);
 
+    // Создание аниматроника
+    FNAtF::Snowman snowman(monitor, office);
+    FNAtF::Bear bear(monitor, office);
+
     while (window.isOpen())
     {
         // Получение информации о мыши
@@ -139,18 +144,34 @@ int main()
             if (newGameButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == menu)
             {
                 currentNight = 1;
+                snowman.setDifficulty(FNAtF::BotDifficulty::easy);
                 FNAtF::save("../data/saves/savefile.txt", 1);
                 inGamePosition = cutscene;
                 nightCutscene.play(0);
                 menuMusic.stop();
-                // newGameButton.update(mousePositon, isMousePressed);
             }
             if (continueButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == menu)
             {
                 inGamePosition = cutscene;
                 nightCutscene.play(currentNight);
+                switch (currentNight)
+                {
+                    case 1:
+                        snowman.setDifficulty(FNAtF::BotDifficulty::easy);
+                        break;
+                    case 2:
+                        snowman.setDifficulty(FNAtF::BotDifficulty::normal);
+                        break;
+                    case 3:
+                        bear.setDifficulty(FNAtF::BotDifficulty::easy);
+                        snowman.setDifficulty(FNAtF::BotDifficulty::normal);
+                        break;
+                    case 4:
+                        bear.setDifficulty(FNAtF::BotDifficulty::normal);
+                        snowman.setDifficulty(FNAtF::BotDifficulty::hard);
+                        break;
+                }
                 menuMusic.stop();
-                // continueButton.update(mousePositon, isMousePressed);
             }
 
             // Обработка кнопок на мониторе
@@ -295,6 +316,26 @@ int main()
                     breakingCams.update();
                     monitor.update(mousePositon, isMousePressed);
                     monitor.draw(window, currentNight);
+                    switch (currentNight)
+                    {
+                        case 1:
+                            snowman.update();
+                            break;
+                        case 2:
+                            snowman.update();
+                            break;
+                        case 3:
+                            snowman.update();
+                            bear.update();
+                            break;
+                        case 4:
+                            snowman.update();
+                            bear.update();
+                            break;
+                        case 5:
+                        case 6:
+                            break;
+                    }
                     if (monitor.getStatus())
                     {
                         // Кнопки камер на мониторе
@@ -320,6 +361,8 @@ int main()
                         nightEnd.play();
                         snowmanJS.reset();
                         nightClock.restart();
+                        snowman.reset();
+                        bear.reset();
                     }
                 }
                 break;

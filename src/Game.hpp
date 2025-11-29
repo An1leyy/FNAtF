@@ -120,6 +120,10 @@ namespace FNAtF
             unsigned _vent3 = 0;
             bool _vent3Status = false;
             sf::Clock _ventClock;
+            WaitTimer _windowWT;
+            bool _snowman = false;
+            bool _bear = false;
+            bool _isWindowBroken = false;
         public:
             Office();
             Office(const Office&) = delete;
@@ -130,6 +134,13 @@ namespace FNAtF
             void right();
             void draw(sf::RenderTarget& target);
             void drawVent(unsigned view);
+            void breakWindow();
+            bool addSnowman();
+            void removeSnowman();
+            bool addBear();
+            void removeBear();
+            bool snowmanAttack(unsigned vent);
+            bool bearAttack(unsigned vent);
     };
 
     class Camera
@@ -240,6 +251,7 @@ namespace FNAtF
             bool getStatus() const;
             void breakCam(unsigned cam);
             bool isAlarmFixing() const;
+            std::reference_wrapper<Camera> getCam(unsigned num) const;
     };
 
     class BreakingCams

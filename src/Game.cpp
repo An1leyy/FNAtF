@@ -100,6 +100,8 @@ void FNAtF::Office::right()
 }
 void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed, bool monitorStatus)
 {
+    if (_windowWT.status()) { _isWindowBroken = true; }
+    else { _isWindowBroken = false; }
     if (_view % 5 == 0 && !_isAvailableToRotate)
     {
         _timerStatus = false;
@@ -128,7 +130,12 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
     switch (_view)
     {
         case 0:
-            if (isMousePressed && !monitorStatus) { _sprite.setTexture(_data["office0light"]); }
+            if (isMousePressed && !monitorStatus && !_isWindowBroken)
+            {
+                if (_snowman) { _sprite.setTexture(_data["office0snowman"]); }
+                else if (_bear) { _sprite.setTexture(_data["office0bear"]); }
+                else { _sprite.setTexture(_data["office0light"]); }
+            }
             else { _sprite.setTexture(_data["office0"]); }
             break;
         case 5:
@@ -236,6 +243,44 @@ void FNAtF::Office::drawVent(unsigned view)
     toDraw += ventStatus;
     _sprite.setTexture(_data[toDraw]);
 }
+void FNAtF::Office::breakWindow()
+{
+    _windowWT.wait(1500);
+}
+bool FNAtF::Office::addSnowman()
+{
+    if (_bear == false)
+    {
+        _snowman = true;
+        return true;
+    }
+    return false;
+}
+void FNAtF::Office::removeSnowman()
+{
+    _snowman = false;
+}
+bool FNAtF::Office::addBear()
+{
+    if (_snowman == false)
+    {
+        _bear = true;
+        return true;
+    }
+    return false;
+}
+void FNAtF::Office::removeBear()
+{
+    _bear = false;
+}
+bool FNAtF::Office::snowmanAttack(unsigned vent)
+{
+    
+}
+bool FNAtF::Office::bearAttack(unsigned vent)
+{
+
+}
 
 FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
 const sf::Texture& camSB, const sf::Texture& camASB)
@@ -255,7 +300,7 @@ const sf::Texture& FNAtF::Camera::getTexture()
         case camASB:
             return _camASB;
         case camB:
-            return _camASB;
+            return _camB;
         case camS:
             return _camS;
         case camSB:
@@ -271,7 +316,7 @@ bool FNAtF::Camera::isWorking()
 }
 void FNAtF::Camera::breakCam()
 {
-    WT.wait(100);
+    WT.wait(750);
 }
 void FNAtF::Camera::removeAlarm()
 {
@@ -570,6 +615,11 @@ void FNAtF::Monitor::update(sf::Vector2f mousePositon, bool isMousePressed)
 bool FNAtF::Monitor::getStatus() const { return _isUp; }
 void FNAtF::Monitor::breakCam(unsigned cam) { if (cam >= 2 && cam <= 5) { _brokenCam = cam; }}
 bool FNAtF::Monitor::isAlarmFixing() const { return _isAlarmFixing; }
+std::reference_wrapper<FNAtF::Camera> FNAtF::Monitor::getCam(unsigned num) const
+{
+    if (num >= 1 && num <= 6) { return _cams[num - 1]; }
+    return _cams[0];
+}
 
 FNAtF::BreakingCams::BreakingCams(Monitor& monitor) : _monitor(std::ref(monitor)) {}
 void FNAtF::BreakingCams::update()
