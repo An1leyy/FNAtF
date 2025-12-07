@@ -355,3 +355,59 @@ void FNAtF::NightEndCutscene::draw(sf::RenderTarget& target)
     }
 }
 FNAtF::CutsceneStatus FNAtF::NightEndCutscene::getStatus() const { return _status; }
+
+FNAtF::GameoverCutscene::GameoverCutscene()
+{
+    for (const auto& path : _paths)
+    {
+        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+    }
+    _mainSprite.setTexture(_data["gameover"]);
+    _mainSprite.setColor(sf::Color(0, 0, 0, 0));
+    _black.setScale(1920, 1080);
+    _black.setPosition(0, 0);
+    _black.setFillColor(sf::Color(255, 0, 0, 255));
+}
+void FNAtF::GameoverCutscene::play()
+{
+    if (_status == FNAtF::CutsceneStatus::waiting)
+    {
+        _status = FNAtF::CutsceneStatus::playing;
+        _timer.restart();
+    }
+}
+void FNAtF::GameoverCutscene::reset()
+{
+    _mainSprite.setColor(sf::Color(0, 0, 0, 0));
+    _redColorValue = 255;
+    _timer.restart();
+    _status = FNAtF::CutsceneStatus::waiting;
+}
+void FNAtF::GameoverCutscene::update()
+{
+    if (_status == FNAtF::CutsceneStatus::playing)
+    {
+        if (_timer.getElapsedTime().asMilliseconds() >= gameoverDarkeningTickTime && _redColorValue > 0)
+        {
+            _timer.restart();
+            _redColorValue--;
+            _black.setFillColor(sf::Color(_redColorValue, 0, 0, 255));
+        }
+        if (_redColorValue == 0 && _timer.getElapsedTime().asMilliseconds() >= 3000)
+        {
+            sf::sleep(sf::milliseconds(1000));
+            _mainSprite.setColor(sf::Color(255, 255, 255, 255));
+            sf::sleep(sf::milliseconds(5000));
+            _status = FNAtF::CutsceneStatus::end;
+        }
+    }
+}
+void FNAtF::GameoverCutscene::draw(sf::RenderTarget& target)
+{
+    if (_status == FNAtF::CutsceneStatus::playing)
+    {
+        target.draw(_black);
+        target.draw(_mainSprite);
+    }
+}
+FNAtF::CutsceneStatus FNAtF::GameoverCutscene::getStatus() const { return _status; }

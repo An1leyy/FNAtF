@@ -277,4 +277,28 @@ namespace FNAtF
             void draw(sf::RenderTarget& target);
             CutsceneStatus getStatus() const;
     };
+
+    class GameoverCutscene
+    {
+        private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/gameover.png", "gameover"}
+            };
+            std::unordered_map<std::string, sf::Texture> _data;
+            sf::Clock _timer;
+            CutsceneStatus _status = CutsceneStatus::waiting;
+            sf::Sprite _mainSprite;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            unsigned _redColorValue = 255;
+        public:
+            GameoverCutscene();
+            GameoverCutscene(const GameoverCutscene&) = delete;
+            GameoverCutscene& operator=(const GameoverCutscene&) = delete;
+            void play();
+            void reset();
+            void update();
+            void draw(sf::RenderTarget& target);
+            CutsceneStatus getStatus() const;
+    };
 }

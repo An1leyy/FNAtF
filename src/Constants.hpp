@@ -19,6 +19,7 @@ namespace FNAtF
     constexpr unsigned alarmFixTickTime = 350;
     constexpr unsigned cameraFixingTime = 10000;
     constexpr unsigned alarmTime = 10000;
+    constexpr unsigned gameoverDarkeningTickTime = 20;
     constexpr std::pair<unsigned, unsigned> botEasyMoveDelay = {12, 18};
     constexpr std::pair<unsigned, unsigned> botNormalMoveDelay = {7, 12};
     constexpr std::pair<unsigned, unsigned> botHardMoveDelay = {4, 8};

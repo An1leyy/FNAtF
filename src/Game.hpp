@@ -46,101 +46,26 @@ namespace FNAtF
             void restart();
     };
 
-    class Office
+    class Jumpscare
     {
         private:
-            std::vector<std::pair<std::string, std::string>> _paths =
-            {
-                {"../data/renders/office0.png", "office0"},
-                {"../data/renders/office0bear.png", "office0bear"},
-                {"../data/renders/office0snowman.png", "office0snowman"},
-                {"../data/renders/office0light.png", "office0light"},
-                {"../data/renders/office1.png", "office1"},
-                {"../data/renders/office2.png", "office2"},
-                {"../data/renders/office3.png", "office3"},
-                {"../data/renders/office4.png", "office4"},
-                {"../data/renders/office5ventclosed1.png", "office5ventclosed0"},
-                {"../data/renders/office5ventclosed2.png", "office5ventclosed1"},
-                {"../data/renders/office5ventclosed3.png", "office5ventclosed2"},
-                {"../data/renders/office5ventclosed4.png", "office5ventclosed3"},
-                {"../data/renders/office5ventclosed5.png", "office5ventclosed4"},
-                {"../data/renders/office5ventopened1.png", "office5ventopened4"},
-                {"../data/renders/office5ventopened2.png", "office5ventopened3"},
-                {"../data/renders/office5ventopened3.png", "office5ventopened2"},
-                {"../data/renders/office5ventopened4.png", "office5ventopened1"},
-                {"../data/renders/office5ventopened5.png", "office5ventopened0"},
-                {"../data/renders/office5ventopened5light.png", "office5ventopened0light"},
-                {"../data/renders/office6.png", "office6"},
-                {"../data/renders/office7.png", "office7"},
-                {"../data/renders/office8.png", "office8"},
-                {"../data/renders/office9.png", "office9"},
-                {"../data/renders/office10ventclosed1.png", "office10ventclosed0"},
-                {"../data/renders/office10ventclosed2.png", "office10ventclosed1"},
-                {"../data/renders/office10ventclosed3.png", "office10ventclosed2"},
-                {"../data/renders/office10ventclosed4.png", "office10ventclosed3"},
-                {"../data/renders/office10ventclosed5.png", "office10ventclosed4"},
-                {"../data/renders/office10ventopened1.png", "office10ventopened4"},
-                {"../data/renders/office10ventopened2.png", "office10ventopened3"},
-                {"../data/renders/office10ventopened3.png", "office10ventopened2"},
-                {"../data/renders/office10ventopened4.png", "office10ventopened1"},
-                {"../data/renders/office10ventopened5.png", "office10ventopened0"},
-                {"../data/renders/office10ventopened5light.png", "office10ventopened0light"},
-                {"../data/renders/office11.png", "office11"},
-                {"../data/renders/office12.png", "office12"},
-                {"../data/renders/office13.png", "office13"},
-                {"../data/renders/office14.png", "office14"},
-                {"../data/renders/office15ventclosed1.png", "office15ventclosed0"},
-                {"../data/renders/office15ventclosed2.png", "office15ventclosed1"},
-                {"../data/renders/office15ventclosed3.png", "office15ventclosed2"},
-                {"../data/renders/office15ventclosed4.png", "office15ventclosed3"},
-                {"../data/renders/office15ventclosed5.png", "office15ventclosed4"},
-                {"../data/renders/office15ventopened1.png", "office15ventopened4"},
-                {"../data/renders/office15ventopened2.png", "office15ventopened3"},
-                {"../data/renders/office15ventopened3.png", "office15ventopened2"},
-                {"../data/renders/office15ventopened4.png", "office15ventopened1"},
-                {"../data/renders/office15ventopened5.png", "office15ventopened0"},
-                {"../data/renders/office15ventopened5light.png", "office15ventopened0light"},
-                {"../data/renders/office16.png", "office16"},
-                {"../data/renders/office17.png", "office17"},
-                {"../data/renders/office18.png", "office18"},
-                {"../data/renders/office19.png", "office19"},
-            };
-            std::unordered_map<std::string, sf::Texture> _data;
-            sf::Clock _timer;
-            bool _timerStatus = false;
-            bool _isAvailableToRotate = true;
+            std::vector<sf::Texture> _data;
             sf::Sprite _sprite;
-            Side _side;
-            unsigned _view = 0;
-            WaitTimer WT;
-            unsigned _vent1 = 0;
-            bool _vent1Status = false;
-            unsigned _vent2 = 0;
-            bool _vent2Status = false;
-            unsigned _vent3 = 0;
-            bool _vent3Status = false;
-            sf::Clock _ventClock;
-            WaitTimer _windowWT;
-            bool _snowman = false;
-            bool _bear = false;
-            bool _isWindowBroken = false;
+            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
+            sf::Clock _timer;
+            CutsceneStatus _status = CutsceneStatus::waiting;
+            bool _isAttack = false;
+            unsigned _curFrame = 0;
+            sf::SoundBuffer _buffer;
+            sf::Sound _sound;
+            bool _isSoundPlayed = false;
         public:
-            Office();
-            Office(const Office&) = delete;
-            Office& operator=(const Office&) = delete;
-            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed,  bool monitorStatus);
-            void setView(unsigned view);
-            void left();
-            void right();
+            Jumpscare(const std::string& imagesPath, const std::string& soundPath);
+            void play();
+            void reset();
+            void update();
             void draw(sf::RenderTarget& target);
-            void drawVent(unsigned view);
-            void breakWindow();
-            bool addSnowman();
-            void removeSnowman();
-            bool addBear();
-            void removeBear();
-            bool snowmanAttack(unsigned vent);
-            bool bearAttack(unsigned vent);
+            CutsceneStatus getStatus() const;
     };
 
     class Camera
@@ -254,6 +179,115 @@ namespace FNAtF
             std::reference_wrapper<Camera> getCam(unsigned num) const;
     };
 
+    class Office
+    {
+        private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/renders/office0.png", "office0"},
+                {"../data/renders/office0bear.png", "office0bear"},
+                {"../data/renders/office0snowman.png", "office0snowman"},
+                {"../data/renders/office0light.png", "office0light"},
+                {"../data/renders/office1.png", "office1"},
+                {"../data/renders/office2.png", "office2"},
+                {"../data/renders/office3.png", "office3"},
+                {"../data/renders/office4.png", "office4"},
+                {"../data/renders/office5ventclosed1.png", "office5ventclosed0"},
+                {"../data/renders/office5ventclosed2.png", "office5ventclosed1"},
+                {"../data/renders/office5ventclosed3.png", "office5ventclosed2"},
+                {"../data/renders/office5ventclosed4.png", "office5ventclosed3"},
+                {"../data/renders/office5ventclosed5.png", "office5ventclosed4"},
+                {"../data/renders/office5ventopened1.png", "office5ventopened4"},
+                {"../data/renders/office5ventopened2.png", "office5ventopened3"},
+                {"../data/renders/office5ventopened3.png", "office5ventopened2"},
+                {"../data/renders/office5ventopened4.png", "office5ventopened1"},
+                {"../data/renders/office5ventopened5.png", "office5ventopened0"},
+                {"../data/renders/office5ventopened5light.png", "office5ventopened0light"},
+                {"../data/renders/office6.png", "office6"},
+                {"../data/renders/office7.png", "office7"},
+                {"../data/renders/office8.png", "office8"},
+                {"../data/renders/office9.png", "office9"},
+                {"../data/renders/office10ventclosed1.png", "office10ventclosed0"},
+                {"../data/renders/office10ventclosed2.png", "office10ventclosed1"},
+                {"../data/renders/office10ventclosed3.png", "office10ventclosed2"},
+                {"../data/renders/office10ventclosed4.png", "office10ventclosed3"},
+                {"../data/renders/office10ventclosed5.png", "office10ventclosed4"},
+                {"../data/renders/office10ventopened1.png", "office10ventopened4"},
+                {"../data/renders/office10ventopened2.png", "office10ventopened3"},
+                {"../data/renders/office10ventopened3.png", "office10ventopened2"},
+                {"../data/renders/office10ventopened4.png", "office10ventopened1"},
+                {"../data/renders/office10ventopened5.png", "office10ventopened0"},
+                {"../data/renders/office10ventopened5light.png", "office10ventopened0light"},
+                {"../data/renders/office11.png", "office11"},
+                {"../data/renders/office12.png", "office12"},
+                {"../data/renders/office13.png", "office13"},
+                {"../data/renders/office14.png", "office14"},
+                {"../data/renders/office15ventclosed1.png", "office15ventclosed0"},
+                {"../data/renders/office15ventclosed2.png", "office15ventclosed1"},
+                {"../data/renders/office15ventclosed3.png", "office15ventclosed2"},
+                {"../data/renders/office15ventclosed4.png", "office15ventclosed3"},
+                {"../data/renders/office15ventclosed5.png", "office15ventclosed4"},
+                {"../data/renders/office15ventopened1.png", "office15ventopened4"},
+                {"../data/renders/office15ventopened2.png", "office15ventopened3"},
+                {"../data/renders/office15ventopened3.png", "office15ventopened2"},
+                {"../data/renders/office15ventopened4.png", "office15ventopened1"},
+                {"../data/renders/office15ventopened5.png", "office15ventopened0"},
+                {"../data/renders/office15ventopened5light.png", "office15ventopened0light"},
+                {"../data/renders/office16.png", "office16"},
+                {"../data/renders/office17.png", "office17"},
+                {"../data/renders/office18.png", "office18"},
+                {"../data/renders/office19.png", "office19"},
+            };
+            std::unordered_map<std::string, sf::Texture> _data;
+            sf::Clock _timer;
+            bool _timerStatus = false;
+            bool _isAvailableToRotate = true;
+            sf::Sprite _sprite;
+            Side _side;
+            unsigned _view = 0;
+            WaitTimer WT;
+            unsigned _vent1 = 0;
+            bool _vent1Status = false;
+            unsigned _vent2 = 0;
+            bool _vent2Status = false;
+            unsigned _vent3 = 0;
+            bool _vent3Status = false;
+            sf::Clock _ventClock;
+            WaitTimer _windowWT;
+            bool _snowman = false;
+            bool _bear = false;
+            bool _isWindowBroken = false;
+            bool _isBotAttacking = false;
+            bool _snowmanAttack = false;
+            bool _bearAttack = false;
+            unsigned _attackedVent;
+            sf::Clock _attackTimer;
+            sf::SoundBuffer _buffer;
+            sf::Sound _ventCrawlingSound;
+            bool _flashlight = true;
+            unsigned _bearVentClicks = 0;
+            std::reference_wrapper<Jumpscare> _snowmanJumpscare;
+            std::reference_wrapper<Jumpscare> _bearJumpscare;
+            std::reference_wrapper<Monitor> _monitor;
+        public:
+            Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Monitor& monitor);
+            Office(const Office&) = delete;
+            Office& operator=(const Office&) = delete;
+            void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed,  bool monitorStatus);
+            void setView(unsigned view);
+            void left();
+            void right();
+            void draw(sf::RenderTarget& target);
+            void drawVent(unsigned view);
+            void breakWindow();
+            bool addSnowman();
+            void removeSnowman();
+            bool addBear();
+            void removeBear();
+            bool snowmanAttack(unsigned vent);
+            bool bearAttack(unsigned vent);
+    };
+
     class BreakingCams
     {
         private:
@@ -269,28 +303,6 @@ namespace FNAtF
             void fixCam(unsigned cam);
             bool isGameEnd();
             void reset();
-    };
-
-    class Jumpscare
-    {
-        private:
-            std::vector<sf::Texture> _data;
-            sf::Sprite _sprite;
-            sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
-            sf::Clock _timer;
-            CutsceneStatus _status = CutsceneStatus::waiting;
-            bool _isAttack = false;
-            unsigned _curFrame = 0;
-            sf::SoundBuffer _buffer;
-            sf::Sound _sound;
-            bool _isSoundPlayed = false;
-        public:
-            Jumpscare(const std::string& imagesPath, const std::string& soundPath);
-            void play();
-            void reset();
-            void update();
-            void draw(sf::RenderTarget& target);
-            CutsceneStatus getStatus() const;
     };
 
     class MinigameCharacter

@@ -22,6 +22,7 @@ namespace FNAtF
             virtual void update() = 0;
             void setDifficulty(BotDifficulty diff);
             void reset();
+            void wait();
     };
 
     class Snowman : public Animatronic

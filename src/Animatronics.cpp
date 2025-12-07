@@ -7,6 +7,22 @@ void FNAtF::Animatronic::reset()
     WT.reset();
     _isBotActive = false;
 }
+void FNAtF::Animatronic::wait()
+{
+    switch (_diff)
+    {
+        case easy:
+            WT.wait(((rand() % (botEasyMoveDelay.second - botEasyMoveDelay.first + 1)) + botEasyMoveDelay.first + 6) * 1000);
+            break;
+        case normal:
+            WT.wait(((rand() % (botNormalMoveDelay.second - botNormalMoveDelay.first + 1)) + botNormalMoveDelay.first + 5) * 1000);
+            break;
+        case hard:
+            WT.wait(((rand() % (botHardMoveDelay.second - botHardMoveDelay.first + 1)) + botHardMoveDelay.first + 4) * 1000);
+            break;
+    }
+    _i--;
+}
 
 FNAtF::Snowman::Snowman(FNAtF::Monitor& monitor, Office& office) : Animatronic(monitor, office) {}
 void FNAtF::Snowman::update()
@@ -31,7 +47,7 @@ void FNAtF::Snowman::update()
     }
     if (!WT.status() && _isBotActive)
     {
-        std::cout<<"Snowman: "<<_paths[_diff][_curPath][_i]<<std::endl;
+        // std::cout<<"Snowman: "<<_paths[_diff][_curPath][_i]<<std::endl;
         if (_i >= _paths[_diff][_curPath].length())
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0') == 7)
@@ -44,26 +60,40 @@ void FNAtF::Snowman::update()
                 _monitor.get().getCam(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0').get().removeSnowman();
                 _monitor.get().getCam(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0').get().breakCam();
             }
-            _isBotActive = false;
             // Атака
             switch (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0'))
             {
                 case 7:
-                    _office.get().snowmanAttack(1);
-                    break;
-                case 3:
-                    _office.get().snowmanAttack(2);
+                    if (!_office.get().snowmanAttack(1))
+                    {
+                        wait();
+                        _office.get().addSnowman();
+                    }
+                    else { _isBotActive = false; }
                     break;
                 case 5:
-                    _office.get().snowmanAttack(3);
+                    if (!_office.get().snowmanAttack(2))
+                    {
+                        wait();
+                        _monitor.get().getCam(_paths[_diff][_curPath][_i] - '0').get().addSnowman();
+                    }
+                    else { _isBotActive = false; }
+                    break;
+                case 3:
+                    if (!_office.get().snowmanAttack(3))
+                    {
+                        wait();
+                        _monitor.get().getCam(_paths[_diff][_curPath][_i] - '0').get().addSnowman();
+                    }
+                    else { _isBotActive = false; }
                     break;
             }
-            std::cout<<"snowman attack!"<<std::endl;
         }
         else
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_i] - '0') == 7)
             {
+                _office.get().breakWindow();
                 if (!_office.get().addSnowman())
                 {
                     switch (_diff)
@@ -129,7 +159,7 @@ void FNAtF::Bear::update()
     }
     if (!WT.status() && _isBotActive)
     {
-        std::cout<<"Bear: "<<_paths[_diff][_curPath][_i]<<std::endl;
+        // std::cout<<"Bear: "<<_paths[_diff][_curPath][_i]<<std::endl;
         if (_i >= _paths[_diff][_curPath].length())
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0') == 7)
@@ -142,26 +172,40 @@ void FNAtF::Bear::update()
                 _monitor.get().getCam(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0').get().removeBear();
                 _monitor.get().getCam(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0').get().breakCam();
             }
-            _isBotActive = false;
             // Атака
             switch (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0'))
             {
                 case 7:
-                    _office.get().bearAttack(1);
-                    break;
-                case 3:
-                    _office.get().bearAttack(2);
+                    if (!_office.get().bearAttack(1))
+                    {
+                        wait();
+                        _office.get().addSnowman();
+                    }
+                    else { _isBotActive = false; }
                     break;
                 case 5:
-                    _office.get().bearAttack(3);
+                    if (!_office.get().bearAttack(2))
+                    {
+                        wait();
+                        _monitor.get().getCam(_paths[_diff][_curPath][_i] - '0').get().addBear();
+                    }
+                    else { _isBotActive = false; }
+                    break;
+                case 3:
+                    if (!_office.get().bearAttack(3))
+                    {
+                        wait();
+                        _monitor.get().getCam(_paths[_diff][_curPath][_i] - '0').get().addBear();
+                    }
+                    else { _isBotActive = false; }
                     break;
             }
-            std::cout<<"bear attack!"<<std::endl;
         }
         else
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_i] - '0') == 7)
             {
+                _office.get().breakWindow();
                 if (!_office.get().addBear())
                 {
                     switch (_diff)

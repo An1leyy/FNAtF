@@ -64,12 +64,16 @@ void FNAtF::NightClock::restart()
     _timer.restart();
 }
 
-FNAtF::Office::Office()
+FNAtF::Office::Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Monitor& monitor) : _snowmanJumpscare(std::ref(snowmanJumpscare)),
+_bearJumpscare(std::ref(bearJumpscare)), _monitor(std::ref(monitor))
 {
     for (const auto& path : _paths)
     {
         if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
     }
+    if (!_buffer.loadFromFile("../data/sounds/ventcrawling.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/ventcrawling.ogg"); }
+    _ventCrawlingSound.setBuffer(_buffer);
+
 }
 void FNAtF::Office::setView(unsigned view)
 {
@@ -212,6 +216,116 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
              _sprite.setTexture(_data["office" + std::to_string(_view)]);
              break;
     }
+
+    // Атаки аниматроников
+    if (_isBotAttacking == true && _attackTimer.getElapsedTime().asMilliseconds() > 8000)
+    {
+        if (_snowmanAttack)
+        {
+            switch (_attackedVent)
+            {
+                case 1:
+                    if (!_vent1Status)
+                    {
+                        if (_monitor.get().getStatus())
+                        {
+                            _monitor.get().use();
+                            isMousePressed = false;
+                        }
+                        _snowmanJumpscare.get().play();
+                    }
+                    else
+                    {
+                        std::cout<<"лаки."<<std::endl;
+                    }
+                    break;
+                case 2:
+                    if (!_vent2Status)
+                    {
+                        if (_monitor.get().getStatus())
+                        {
+                            _monitor.get().use();
+                            isMousePressed = false;
+                        }
+                        _snowmanJumpscare.get().play();
+                    }
+                    else
+                    {
+                        std::cout<<"лаки."<<std::endl;
+                    }
+                    break;
+                case 3:
+                    if (!_vent3Status)
+                    {
+                        if (_monitor.get().getStatus())
+                        {
+                            _monitor.get().use();
+                            isMousePressed = false;
+                        }
+                        _snowmanJumpscare.get().play();
+                    }
+                    else
+                    {
+                        std::cout<<"лаки."<<std::endl;
+                    }
+                    break;
+            }
+            _snowmanAttack = false;
+            _isBotAttacking = false;
+        }
+        if (_bearAttack)
+        {
+            if (_attackTimer.getElapsedTime().asMilliseconds() > 10000)
+            {
+                if (_bearVentClicks >= ((rand() % 4) + 3))
+                {
+                    std::cout<<"лаки."<<std::endl;
+                    _bearVentClicks = 0;
+                }
+                else
+                {
+                    if (_monitor.get().getStatus())
+                    {
+                        _monitor.get().use();
+                        isMousePressed = false;
+                    }
+                    std::cout<<"bear attack"<<std::endl;
+                    _bearJumpscare.get().play();
+                }
+                _bearAttack = false;
+                _isBotAttacking = false;
+            }
+            else
+            {
+                switch (_attackedVent)
+                {
+                    case 1:
+                        if (isMousePressed && _flashlight && _view == 5)
+                        {
+                            _bearVentClicks++;
+                            _flashlight = false;
+                        }
+                        break;
+                    case 2:
+                        if (isMousePressed && _flashlight && _view == 10)
+                        {
+                            _bearVentClicks++;
+                            _flashlight = false;
+                        }
+                        break;
+                    case 3:
+                        if (isMousePressed && _flashlight && _view == 15)
+                        {
+                            _bearVentClicks++;
+                            _flashlight = false;
+                        }
+                        break;
+                }
+                if (!isMousePressed) { _flashlight = true; }
+            }
+            std::cout<<_bearVentClicks<<std::endl;
+        }
+    }
 }
 void FNAtF::Office::draw(sf::RenderTarget& target)
 {
@@ -221,7 +335,6 @@ void FNAtF::Office::drawVent(unsigned view)
 {
     std::string toDraw = "office" + std::to_string(view) + "vent";
     std::string ventStatus;
-
     switch (view)
     {
         case 5:
@@ -275,11 +388,29 @@ void FNAtF::Office::removeBear()
 }
 bool FNAtF::Office::snowmanAttack(unsigned vent)
 {
-    
+    if (_isBotAttacking == false)
+    {
+        _isBotAttacking = true;
+        _snowmanAttack = true;
+        _attackTimer.restart();
+        _ventCrawlingSound.play();
+        _attackedVent = vent;
+        return true;
+    }
+    return false;
 }
 bool FNAtF::Office::bearAttack(unsigned vent)
 {
-
+    if (_isBotAttacking == false)
+    {
+        _isBotAttacking = true;
+        _bearAttack = true;
+        _attackTimer.restart();
+        _ventCrawlingSound.play();
+        _attackedVent = vent;
+        return true;
+    }
+    return false;
 }
 
 FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
@@ -600,7 +731,7 @@ void FNAtF::Monitor::update(sf::Vector2f mousePositon, bool isMousePressed)
         _line.move(0, 10);
     }
     if (_line.getPosition().y >= 1097) { _line.setPosition(0, -16); }
-    if (isMouseInRectangle(mousePositon, {633, 907}, {991, 971}) && isMousePressed && !_isAlarmFixing && _brokenCam == _curCam)
+    if (isMouseInRectangle(mousePositon, {633, 907}, {991, 971}) && isMousePressed && !_isAlarmFixing && _brokenCam == _curCam && _isUp)
     {
         _isAlarmFixing = true;
         WT.wait(cameraFixingTime);
