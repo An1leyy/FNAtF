@@ -1,6 +1,6 @@
 #pragma once
 #include "System.hpp"
-#include "Game.hpp"
+#include "GameLogic.hpp"
 #include "Constants.hpp"
 #include <optional>
 

@@ -15,8 +15,9 @@ find_package(SFML REQUIRED COMPONENTS graphics window system audio)
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/System.cpp
-    src/Game.cpp
+    src/GameLogic.cpp
     src/Animatronics.cpp
+    src/Game.cpp
 )
 
 target_link_libraries(${PROJECT_NAME}

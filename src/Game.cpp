@@ -1,1110 +1,387 @@
 #include "Game.hpp"
 
-bool FNAtF::isMouseInRectangle(const sf::Vector2f& mousePos, const sf::Vector2f& topLeft, const sf::Vector2f& bottomRight)
+void Game::start()
 {
-    return ((mousePos.x >= topLeft.x) && (mousePos.y >= topLeft.y) && (mousePos.x <= bottomRight.x) && (mousePos.y <= bottomRight.y));
-}
+    bool isWindowed = true;
+    std::srand(static_cast<unsigned int>(std::time(0)));
+    sf::RenderWindow window(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Default);
+    sf::Image icon;
+    if (icon.loadFromFile("../assets/icon.png")) { window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr()); }
+    window.clear(sf::Color::Black);
+    window.display(); 
+    window.setKeyRepeatEnabled(false);
+    sf::Music menuMusic;
+    sf::Music officeAmbient;
+    if (!menuMusic.openFromFile("../data/sounds/menuloop.ogg")) { throw FNAtF::GameError("Failed to open music file. File path: ../data/sounds/menuloop.ogg"); }
+    if (!officeAmbient.openFromFile("../data/sounds/officeambient.ogg")) { throw FNAtF::GameError("Failed to open music file. File path: ../data/sounds/officeambient.ogg"); }
+    menuMusic.setLoop(true);
+    menuMusic.setVolume(100 * FNAtF::soundVolume);
+    officeAmbient.setLoop(true);
+    officeAmbient.setVolume(15 * FNAtF::soundVolume);
+    unsigned currentNight = FNAtF::readSave("../data/saves/savefile.txt");
+    unsigned currentNightTime = 0;
+    bool isMousePressed = false;
+    FNAtF::Position inGamePosition = FNAtF::Position::menu;
 
-FNAtF::NightClock::NightClock(const sf::Texture& am12, const sf::Texture& am1, const sf::Texture& am2, const sf::Texture& am3, const sf::Texture& am4, const sf::Texture& am5)
-{
-    _data.push_back(am12);
-    _data.push_back(am1);
-    _data.push_back(am2);
-    _data.push_back(am3);
-    _data.push_back(am4);
-    _data.push_back(am5);
-    _monitorSprite.setPosition(1603, 96);
-    _officeSprite.setPosition(1707, 6);
-}
-
-void FNAtF::NightClock::start()
-{
-    if (!_status)
+    // Экран загрузки
+    sf::Sprite loading;
+    sf::Texture loadingScreen;
+    if (!loadingScreen.loadFromFile("../data/textures/loading.png"))
     {
-         _status = true;
-        _timer.restart();
+        throw FNAtF::GameError("Failed to open image file. File path: ../data/textures/loading.png");
     }
-}
-bool FNAtF::NightClock::getStatus() const
-{
-    if (_curHour < 6 && _status) { return true; }
-    return false;
-}
-void FNAtF::NightClock::draw(bool isMonitorUp, sf::RenderTarget& target)
-{
-    if (_status)
+    loading.setTexture(loadingScreen);
+    window.draw(loading);
+    window.display(); 
+    FNAtF::TexturesContainer textures;
+    sf::Sprite menuLogo(textures.getTexture("menuLogo"));
+    menuLogo.setPosition(20, 25);
+    sf::Sprite menuCredits(textures.getTexture("menuCredits"));
+    menuCredits.setPosition(1599, 1002);
+    sf::Sprite menuArrow(textures.getTexture("menuArrow"));
+    sf::Sprite menuc;
+    menuc.setPosition(651, 779);
+    sf::Sprite menuWindow(textures.getTexture("windowMode"));
+    menuWindow.setPosition(1287, 0);
+    sf::Sprite menuStar(textures.getTexture("menuStar"));
+    menuStar.setPosition(716, 445);
+    // Временное заполнение для миниигры
+    sf::Texture _MGEffect;
+    _MGEffect.loadFromFile("../data/textures/minigameeffect.png");
+    sf::Sprite MGEffect(_MGEffect);
+    FNAtF::MinigameLocation MGLocation;
+    FNAtF::MinigameCharacter MGCharacter;
+    // Создание фона для меню
+    FNAtF::MenuBG bg(textures.getTexture("menuBg1"), textures.getTexture("menuBg2"), textures.getTexture("menuBg1"));
+    FNAtF::NightStartCutscene nightCutscene;
+    FNAtF::GameoverCutscene gameoverCutscene;
+    // Создание кнопок
+    FNAtF::Button newGameButton(textures.getTexture("newGame"), textures.getTexture("newGame"), textures.getTexture("newGame"), {220, 674});
+    FNAtF::Button continueButton(textures.getTexture("continue"), textures.getTexture("continue"), textures.getTexture("continue"), {220, 760});
+    FNAtF::Button quitButton(textures.getTexture("quit"), textures.getTexture("quit"), textures.getTexture("quit"), {220, 846});
+    FNAtF::Button cam1(textures.getTexture("camsign1"), textures.getTexture("camsign1un"), textures.getTexture("camsign1act"), {1676, 606});
+    FNAtF::Button cam2(textures.getTexture("camsign2"), textures.getTexture("camsign2un"), textures.getTexture("camsign2act"), {1634, 674});
+    FNAtF::Button cam3(textures.getTexture("camsign3"), textures.getTexture("camsign3un"), textures.getTexture("camsign3act"), {1674, 796});
+    FNAtF::Button cam4(textures.getTexture("camsign4"), textures.getTexture("camsign4un"), textures.getTexture("camsign4act"), {1677, 904});
+    FNAtF::Button cam5(textures.getTexture("camsign5"), textures.getTexture("camsign5un"), textures.getTexture("camsign5act"), {1503, 904});
+    FNAtF::Button cam6(textures.getTexture("camsign6"), textures.getTexture("camsign6un"), textures.getTexture("camsign6act"), {1548, 973});
+    if (currentNight == 0)
     {
-        if (isMonitorUp)
+        continueButton.setPosition({1921, 1081});
+        quitButton.setPosition({220, 760});
+    }
+    // Создание часов ночи
+    FNAtF::NightClock nightClock(textures.getTexture("12am"), textures.getTexture("1am"), textures.getTexture("2am"),
+    textures.getTexture("3am"), textures.getTexture("4am"), textures.getTexture("5am"));
+    FNAtF::NightEndCutscene nightEnd;
+    // Создание монитора и камер
+    FNAtF::Monitor monitor;
+    FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
+    textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"));
+    monitor.addCam(camera1);
+    FNAtF::Camera camera2(textures.getTexture("cam2"), textures.getTexture("cam2alert"), textures.getTexture("cam2snowman"), textures.getTexture("cam2bear"),
+    textures.getTexture("cam2alertsnowman"), textures.getTexture("cam2alertbear"), textures.getTexture("cam2snowmanbear"), textures.getTexture("cam2alertsnowmanbear"));
+    monitor.addCam(camera2);
+    FNAtF::Camera camera3(textures.getTexture("cam3"), textures.getTexture("cam3alert"), textures.getTexture("cam3snowman"), textures.getTexture("cam3bear"),
+    textures.getTexture("cam3alertsnowman"), textures.getTexture("cam3alertbear"), textures.getTexture("cam3snowmanbear"), textures.getTexture("cam3alertsnowmanbear"));
+    monitor.addCam(camera3);
+    FNAtF::Camera camera4(textures.getTexture("cam4"), textures.getTexture("cam4alert"), textures.getTexture("cam4snowman"), textures.getTexture("cam4bear"),
+    textures.getTexture("cam4alertsnowman"), textures.getTexture("cam4alertbear"), textures.getTexture("cam4snowmanbear"), textures.getTexture("cam4alertsnowmanbear"));
+    monitor.addCam(camera4);
+    FNAtF::Camera camera5(textures.getTexture("cam5"), textures.getTexture("cam5alert"), textures.getTexture("cam5snowman"), textures.getTexture("cam5bear"),
+    textures.getTexture("cam5alertsnowman"), textures.getTexture("cam5alertbear"), textures.getTexture("cam5snowmanbear"), textures.getTexture("cam5alertsnowmanbear"));
+    monitor.addCam(camera5);
+    FNAtF::Camera camera6(textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6bear"),
+    textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
+    monitor.addCam(camera6);
+    FNAtF::BreakingCams breakingCams(monitor);
+    // Создание офиса со скримерами
+    FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
+    FNAtF::Jumpscare bearJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
+    FNAtF::Office office(snowmanJS, bearJS, monitor);
+    // Создание аниматроника
+    FNAtF::Snowman snowman(monitor, office);
+    FNAtF::Bear bear(monitor, office);
+    while (window.isOpen())
+    {
+        // Получение информации о мыши
+        sf::Vector2f mousePositon = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+        // bool isMousePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left);
+        sf::Event event;
+        while (window.pollEvent(event))
         {
-            _monitorSprite.setTexture(_data[_curHour]);
-            target.draw(_monitorSprite);
-        }
-        else
-        {
-            _officeSprite.setTexture(_data[_curHour]);
-            target.draw(_officeSprite);
-        }
-        auto time = _timer.getElapsedTime().asSeconds();
-        if (time >= hourLength)
-        {
-            _curHour++;
-            if (_curHour > 5)
+            // Обработка кнопок в меню
+            if (quitButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == FNAtF::Position::menu) { window.close(); }
+            if (newGameButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == FNAtF::Position::menu)
             {
-                _status = false;
+                currentNight = 1;
+                snowman.setDifficulty(FNAtF::BotDifficulty::easy);
+                FNAtF::save("../data/saves/savefile.txt", 1);
+                inGamePosition = FNAtF::Position::cutscene;
+                nightCutscene.play(0);
+                menuMusic.stop();
             }
-            _timer.restart();
-        }
-    }
-}
-unsigned FNAtF::NightClock::getHour() const { return _curHour; }
-void FNAtF::NightClock::restart()
-{
-    _curHour = 0;
-    _status = false;
-    _timer.restart();
-}
-
-FNAtF::Office::Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Monitor& monitor) : _snowmanJumpscare(std::ref(snowmanJumpscare)),
-_bearJumpscare(std::ref(bearJumpscare)), _monitor(std::ref(monitor))
-{
-    for (const auto& path : _paths)
-    {
-        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-    }
-    if (!_buffer.loadFromFile("../data/sounds/ventcrawling.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/ventcrawling.ogg"); }
-    _ventCrawlingSound.setBuffer(_buffer);
-
-}
-void FNAtF::Office::setView(unsigned view)
-{
-    _view = view % 20;
-}
-void FNAtF::Office::left()
-{
-    if (_isAvailableToRotate)
-    {
-        _isAvailableToRotate = false;
-        _timer.restart();
-        _timerStatus = true;
-        _view++;
-        _side = FNAtF::Side::left;
-    }
-}
-void FNAtF::Office::right()
-{
-    if (_isAvailableToRotate)
-    {
-        _isAvailableToRotate = false;
-        _timer.restart();
-        _timerStatus = true;
-        if (_view == 0) { _view = 19;}
-        else { _view--; }
-        _side = FNAtF::Side::right;
-    }
-}
-void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed, bool monitorStatus)
-{
-    if (_windowWT.status()) { _isWindowBroken = true; }
-    else { _isWindowBroken = false; }
-    if (_view % 5 == 0 && !_isAvailableToRotate)
-    {
-        _timerStatus = false;
-        _isAvailableToRotate = true;
-        _timer.restart();
-        WT.wait(200);
-    }
-    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= 16)
-    {
-        switch (_side)
-        {
-            case FNAtF::Side::right:
-                --_view %= 20;
-                _timer.restart();
-                break;
-            case FNAtF::Side::left:
-                ++_view %= 20;
-                _timer.restart();
-                break;
-        }
-    }
-    if ((isLeftPressed || isAPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0) && !monitorStatus) { left(); }
-    if ((isRightPressed || isDPressed) && !WT.status() && !isMousePressed && ((_vent1 + _vent2 + _vent3) == 0) && !monitorStatus) { right(); }
-
-    // Отрисовка офиса
-    switch (_view)
-    {
-        case 0:
-            if (isMousePressed && !monitorStatus && !_isWindowBroken)
+            if (continueButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == FNAtF::Position::menu)
             {
-                if (_snowman) { _sprite.setTexture(_data["office0snowman"]); }
-                else if (_bear) { _sprite.setTexture(_data["office0bear"]); }
-                else { _sprite.setTexture(_data["office0light"]); }
-            }
-            else { _sprite.setTexture(_data["office0"]); }
-            break;
-        case 5:
-            if (_vent1 == 0 || _vent1 == 4)
-            {
-                if (isMouseInRectangle(mousePosition, {905, 852}, {1002, 950}) && !monitorStatus) { _vent1Status = isMousePressed; }
-                else { _vent1Status = false; }
-            }
-            
-            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
-            {
-                if (_vent1Status && _vent1 < 4)
-                {
-                    _ventClock.restart();
-                    _vent1++;
-                }
-                if (!_vent1Status && _vent1 > 0)
-                {
-                    _ventClock.restart();
-                    _vent1--;
-                }
-            }
-            drawVent(5);
-            if (isMouseInRectangle(mousePosition, {747, 357}, {1166, 776}) && isMousePressed && _vent1 == 0 && !monitorStatus)
-            { _sprite.setTexture(_data["office5ventopened0light"]); }
-            break;
-        case 10:
-            if (_vent2 == 0 || _vent2 == 4)
-            {
-                if (isMouseInRectangle(mousePosition, {914, 848}, {1009, 944}) && !monitorStatus) { _vent2Status = isMousePressed; }
-                else { _vent2Status = false; }
-            }
-            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
-            {
-                if (_vent2Status && _vent2 < 4)
-                {
-                    _ventClock.restart();
-                    _vent2++;
-                }
-                if (!_vent2Status && _vent2 > 0)
-                {
-                    _ventClock.restart();
-                    _vent2--;
-                }
-            }
-            drawVent(10);
-            if (isMouseInRectangle(mousePosition, {757, 359}, {1171, 773}) && isMousePressed && _vent2 == 0 && !monitorStatus)
-            { _sprite.setTexture(_data["office10ventopened0light"]); }
-            break;
-        case 15:
-            if (_vent3 == 0 || _vent3 == 4)
-            {
-                if (isMouseInRectangle(mousePosition, {909, 867}, {1010, 970}) && !monitorStatus) { _vent3Status = isMousePressed; }
-                else { _vent3Status = false; }
-            }
-            if (_ventClock.getElapsedTime().asMilliseconds() >= ventClosingTime)
-            {
-                if (_vent3Status && _vent3 < 4)
-                {
-                    _ventClock.restart();
-                    _vent3++;
-                }
-                if (!_vent3Status && _vent3 > 0)
-                {
-                    _ventClock.restart();
-                    _vent3--;
-                }
-            }
-            drawVent(15);
-            if (isMouseInRectangle(mousePosition, {743, 348}, {1182, 787}) && isMousePressed && _vent3 == 0 && !monitorStatus)
-            { _sprite.setTexture(_data["office15ventopened0light"]); }
-            break;
-        default:
-             _sprite.setTexture(_data["office" + std::to_string(_view)]);
-             break;
-    }
-
-    // Атаки аниматроников
-    if (_isBotAttacking == true && _attackTimer.getElapsedTime().asMilliseconds() > 8000)
-    {
-        if (_snowmanAttack)
-        {
-            switch (_attackedVent)
-            {
-                case 1:
-                    if (!_vent1Status)
-                    {
-                        if (_monitor.get().getStatus())
-                        {
-                            _monitor.get().use();
-                            isMousePressed = false;
-                        }
-                        _snowmanJumpscare.get().play();
-                    }
-                    else
-                    {
-                        std::cout<<"лаки."<<std::endl;
-                    }
-                    break;
-                case 2:
-                    if (!_vent2Status)
-                    {
-                        if (_monitor.get().getStatus())
-                        {
-                            _monitor.get().use();
-                            isMousePressed = false;
-                        }
-                        _snowmanJumpscare.get().play();
-                    }
-                    else
-                    {
-                        std::cout<<"лаки."<<std::endl;
-                    }
-                    break;
-                case 3:
-                    if (!_vent3Status)
-                    {
-                        if (_monitor.get().getStatus())
-                        {
-                            _monitor.get().use();
-                            isMousePressed = false;
-                        }
-                        _snowmanJumpscare.get().play();
-                    }
-                    else
-                    {
-                        std::cout<<"лаки."<<std::endl;
-                    }
-                    break;
-            }
-            _snowmanAttack = false;
-            _isBotAttacking = false;
-        }
-        if (_bearAttack)
-        {
-            if (_attackTimer.getElapsedTime().asMilliseconds() > 10000)
-            {
-                if (_bearVentClicks >= ((rand() % 4) + 3))
-                {
-                    std::cout<<"лаки."<<std::endl;
-                    _bearVentClicks = 0;
-                }
-                else
-                {
-                    if (_monitor.get().getStatus())
-                    {
-                        _monitor.get().use();
-                        isMousePressed = false;
-                    }
-                    std::cout<<"bear attack"<<std::endl;
-                    _bearJumpscare.get().play();
-                }
-                _bearAttack = false;
-                _isBotAttacking = false;
-            }
-            else
-            {
-                switch (_attackedVent)
+                inGamePosition = FNAtF::Position::cutscene;
+                nightCutscene.play(currentNight);
+                switch (currentNight)
                 {
                     case 1:
-                        if (isMousePressed && _flashlight && _view == 5)
-                        {
-                            _bearVentClicks++;
-                            _flashlight = false;
-                        }
+                        snowman.setDifficulty(FNAtF::BotDifficulty::easy);
                         break;
                     case 2:
-                        if (isMousePressed && _flashlight && _view == 10)
-                        {
-                            _bearVentClicks++;
-                            _flashlight = false;
-                        }
+                        snowman.setDifficulty(FNAtF::BotDifficulty::normal);
                         break;
                     case 3:
-                        if (isMousePressed && _flashlight && _view == 15)
-                        {
-                            _bearVentClicks++;
-                            _flashlight = false;
-                        }
+                        bear.setDifficulty(FNAtF::BotDifficulty::easy);
+                        snowman.setDifficulty(FNAtF::BotDifficulty::normal);
+                        break;
+                    case 4:
+                        bear.setDifficulty(FNAtF::BotDifficulty::normal);
+                        snowman.setDifficulty(FNAtF::BotDifficulty::hard);
                         break;
                 }
-                if (!isMousePressed) { _flashlight = true; }
+                menuMusic.stop();
             }
-            std::cout<<_bearVentClicks<<std::endl;
+            // Обработка кнопок на мониторе
+            if (cam1.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(1); }
+            if (cam2.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(2); }
+            if (cam3.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(3); }
+            if (cam4.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(4); }
+            if (cam5.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(5); }
+            if (cam6.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased) { monitor.switchCam(6); }
+            
+            // Обработка остального
+            switch (event.type)
+            {
+                case sf::Event::MouseButtonPressed:
+                    isMousePressed = true;
+                    break;
+                case sf::Event::MouseButtonReleased:
+                    isMousePressed = false;
+                    break;
+                case sf::Event::Closed:
+                    window.close();
+                    break;
+                case sf::Event::KeyPressed:
+                    switch (event.key.code)
+                    {
+                        case sf::Keyboard::Escape:
+                            window.close();
+                            break;
+                        // case sf::Keyboard::J:
+                        //     if (monitor.getStatus())
+                        //     {
+                        //         monitor.use();
+                        //         isMousePressed = false;
+                        //     }
+                        //     snowmanJS.play();
+                        //     FNAtF::save("../data/saves/savefile.txt", 2);
+                        //     break;
+                        // case sf::Keyboard::K:
+                        //     snowmanJS.reset();
+                        //     break;
+                        case sf::Keyboard::Space:
+                            if (inGamePosition == FNAtF::Position::night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing && bearJS.getStatus() != FNAtF::CutsceneStatus::playing)
+                            {
+                                monitor.use();
+                                monitor.playSound();
+                                isMousePressed = false;
+                            }
+                            break;
+                        case sf::Keyboard::F11:
+                            if (inGamePosition == FNAtF::Position::menu)
+                            {
+                                window.close();
+                                // Смена режима окна
+                                if (isWindowed) { window.create(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Fullscreen); }
+                                else { window.create(sf::VideoMode(1920, 1080), "FNAtF", sf::Style::Default); }
+                                // Настройки
+                                window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
+                                window.setKeyRepeatEnabled(false);
+                                isWindowed = !isWindowed;
+                            }
+                            break;
+                    }
+                    break;
+            }
         }
-    }
-}
-void FNAtF::Office::draw(sf::RenderTarget& target)
-{
-    target.draw(_sprite);
-}
-void FNAtF::Office::drawVent(unsigned view)
-{
-    std::string toDraw = "office" + std::to_string(view) + "vent";
-    std::string ventStatus;
-    switch (view)
-    {
-        case 5:
-            if (!_vent1Status) { ventStatus = "opened"; }
-            else { ventStatus = "closed"; }
-            ventStatus += std::to_string(_vent1);
-            break;
-        case 10:
-            if (!_vent2Status) { ventStatus = "opened"; }
-            else { ventStatus = "closed"; }
-            ventStatus += std::to_string(_vent2);
-            break;
-        case 15:
-            if (!_vent3Status) { ventStatus = "opened"; }
-            else { ventStatus = "closed"; }
-            ventStatus += std::to_string(_vent3);
-            break;
-    }
-    toDraw += ventStatus;
-    _sprite.setTexture(_data[toDraw]);
-}
-void FNAtF::Office::breakWindow()
-{
-    _windowWT.wait(1500);
-}
-bool FNAtF::Office::addSnowman()
-{
-    if (_bear == false)
-    {
-        _snowman = true;
-        return true;
-    }
-    return false;
-}
-void FNAtF::Office::removeSnowman()
-{
-    _snowman = false;
-}
-bool FNAtF::Office::addBear()
-{
-    if (_snowman == false)
-    {
-        _bear = true;
-        return true;
-    }
-    return false;
-}
-void FNAtF::Office::removeBear()
-{
-    _bear = false;
-}
-bool FNAtF::Office::snowmanAttack(unsigned vent)
-{
-    if (_isBotAttacking == false)
-    {
-        _isBotAttacking = true;
-        _snowmanAttack = true;
-        _attackTimer.restart();
-        _ventCrawlingSound.play();
-        _attackedVent = vent;
-        return true;
-    }
-    return false;
-}
-bool FNAtF::Office::bearAttack(unsigned vent)
-{
-    if (_isBotAttacking == false)
-    {
-        _isBotAttacking = true;
-        _bearAttack = true;
-        _attackTimer.restart();
-        _ventCrawlingSound.play();
-        _attackedVent = vent;
-        return true;
-    }
-    return false;
-}
-
-FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
-const sf::Texture& camSB, const sf::Texture& camASB)
-: _cam(cam), _camA(camA), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB) {}
-const sf::Texture& FNAtF::Camera::getTexture()
-{
-    switch (_curCam)
-    {
-        case cam:
-            return _cam;
-        case camA:
-            return _camA;
-        case camAB:
-            return _camAB;
-        case camAS:
-            return _camAS;
-        case camASB:
-            return _camASB;
-        case camB:
-            return _camB;
-        case camS:
-            return _camS;
-        case camSB:
-            return _camSB;
-        default:
-            return _cam;
-    }
-}
-bool FNAtF::Camera::isWorking()
-{
-    if (WT.status()) { return _isWorking = false; }
-    return _isWorking = true;
-}
-void FNAtF::Camera::breakCam()
-{
-    WT.wait(750);
-}
-void FNAtF::Camera::removeAlarm()
-{
-    switch (_curCam)
-    {
-        case camA:
-            _curCam = cam;
-            break;
-        case camAB:
-            _curCam = camB;
-            break;
-        case camAS:
-            _curCam = camS;
-            break;
-        case camASB:
-            _curCam = camSB;
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::Camera::switchAlarm()
-{
-    switch (_curCam)
-    {
-        case cam:
-            _curCam = camA;
-            break;
-        case camA:
-            _curCam = cam;
-            break;
-        case camAB:
-            _curCam = camB;
-            break;
-        case camAS:
-            _curCam = camS;
-            break;
-        case camASB:
-            _curCam = camSB;
-            break;
-        case camB:
-            _curCam = camAB;
-            break;
-        case camS:
-            _curCam = camAS;
-            break;
-        case camSB:
-            _curCam = camASB;
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::Camera::addSnowman()
-{
-    switch (_curCam)
-    {
-        case cam:
-            _curCam = camS;
-            break;
-        case camA:
-            _curCam = camAS;
-            break;
-        case camAB:
-            _curCam = camASB;
-            break;
-        case camB:
-            _curCam = camSB;
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::Camera::addBear()
-{
-    switch (_curCam)
-    {
-        case cam:
-            _curCam = camB;
-            break;
-        case camA:
-            _curCam = camAB;
-            break;
-        case camAS:
-            _curCam = camASB;
-            break;
-        case camS:
-            _curCam = camSB;
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::Camera::removeSnowman()
-{
-    switch (_curCam)
-    {
-        case camAS:
-            _curCam = camA;
-            break;
-        case camASB:
-            _curCam = camAB;
-            break;
-        case camS:
-            _curCam = cam;
-            break;
-        case camSB:
-            _curCam = camB;
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::Camera::removeBear()
-{
-    switch (_curCam)
-    {
-        case camAB:
-            _curCam = camA;
-            break;
-        case camASB:
-            _curCam = camAS;
-            break;
-        case camB:
-            _curCam = cam;
-            break;
-        case camSB:
-            _curCam = camS;
-            break;
-        default:
-            break;
-    }
-}
-
-FNAtF::Monitor::Monitor()
-{
-    for (const auto& path : _paths)
-    {
-        if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-    }
-    _ui1.setTexture(_data["ui1"]);
-    _ui2.setTexture(_data["ui2"]);
-    _line.setTexture(_data["line"]);
-    _fixButton.setTexture(_data["consistent"]);
-    _fixButton.setPosition(465, 692);
-    // координаты кнопки: {633, 907}, {991, 971}
-}
-void FNAtF::Monitor::addCam(FNAtF::Camera& cam)
-{
-    _cams.push_back(std::ref(cam));
-}
-void FNAtF::Monitor::draw(sf::RenderTarget& target, unsigned currentNight)
-{
-    if (_timerStatus)
-    {
-        if (_monitorAnim >= 1 && _monitorAnim <= 5)
+        // Обработка зажатий клавиш
+        bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
+        bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
+        bool WPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::W);
+        bool SPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::S);
+        bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right);
+        bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left);
+        window.clear(sf::Color::Black);
+        switch (inGamePosition)
         {
-            _sprite.setTexture(_data["monitor" + std::to_string(_monitorAnim)]);
-            target.draw(_sprite);
-        }
-        else if (_monitorAnim == 6)
-        {
-            _sprite.setTexture(_data["monitor5"]);
-            target.draw(_sprite);
-        }
-    }
-    else if (_isUp)
-    {
-        if (_cams[_curCam - 1].get().isWorking()) { _sprite.setTexture(_cams[_curCam - 1].get().getTexture()); }
-        else { _sprite.setTexture(_data["connection"]); }
-        target.draw(_sprite);
-        if (_cams[_curCam - 1].get().isWorking())
-        {
-            _noise.setTexture(_data["noise" + std::to_string(_curNoise)]);
-            target.draw(_noise);
-            target.draw(_line);
-        }
-        target.draw(_ui1);
-        target.draw(_ui2);
-        _camInfo.setTexture(_data["c" + std::to_string(_curCam)]);
-        _camInfo.setPosition(82, 952);
-        target.draw(_camInfo);
-        _map.setTexture(_data["map"]);
-        _map.setPosition(1286, 535);
-        target.draw(_map);
-        switch (currentNight)
-        {
-            case 0:
-            case 1:
-                _night.setTexture(_data["night1"]);
-                break;
-            case 2:
-                _night.setTexture(_data["night2"]);
-                break;
-            case 3:
-                _night.setTexture(_data["night3"]);
-                break;
-            case 4:
-                _night.setTexture(_data["night4"]);
-                break;
-            case 5:
-            case 6:
-                _night.setTexture(_data["night5"]);
-                break;
-        }
-        target.draw(_night);
-        if (_recTimer.getElapsedTime().asMilliseconds() >= recTickTime)
-        {
-            _rec.setTexture(_data["rec"]);
-            _rec.setPosition(100, 100);
-            target.draw(_rec);
-            if (_recTimer.getElapsedTime().asMilliseconds() >= (recTickTime * 2)) { _recTimer.restart(); }
-        }
-        if (_fixTimer.getElapsedTime().asMilliseconds() >= alarmFixTickTime)
-        {
-            ++_fixingFrame %= 3;
-            _fixTimer.restart();
-            if (_fixingFrame == 0 && _curCam == _brokenCam) { _cams[_brokenCam - 1].get().switchAlarm(); }
-        }
-        switch (_curCam)
-        {
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-                if (_brokenCam == _curCam)
+            case FNAtF::Position::menu:
+                // Меню
                 {
-                    if (_isAlarmFixing) { _fixButton.setTexture(_data["lowering" + std::to_string(_fixingFrame + 1)]); }
-                    else { _fixButton.setTexture(_data["lower"]); }
+                    bg.update();
+                    bg.draw(window);
+                    window.draw(menuLogo);
+                    window.draw(menuCredits);
+                    window.draw(menuWindow);
+                    if (currentNight == 6) { window.draw(menuStar); }
+                    newGameButton.update(mousePositon, isMousePressed);
+                    continueButton.update(mousePositon, isMousePressed);
+                    quitButton.update(mousePositon, isMousePressed);
+                    if (newGameButton.cursorStatus(mousePositon))
+                    {
+                        menuArrow.setPosition(105, 685);
+                        window.draw(menuArrow);
+                    }
+                    if (continueButton.cursorStatus(mousePositon) && currentNight != 0)
+                    {
+                        menuArrow.setPosition(105, 771);
+                        switch (currentNight)
+                        {
+                            case 1:
+                                menuc.setTexture(textures.getTexture("menuc1"));
+                                break;
+                            case 2:
+                                menuc.setTexture(textures.getTexture("menuc2"));
+                                break;
+                            case 3:
+                                menuc.setTexture(textures.getTexture("menuc3"));
+                                break;
+                            case 4:
+                                menuc.setTexture(textures.getTexture("menuc4"));
+                                break;
+                            case 5:
+                            case 6:
+                                menuc.setTexture(textures.getTexture("menuc5"));
+                                break;
+                        }
+                        window.draw(menuArrow);
+                        window.draw(menuc);
+                    }
+                    if (quitButton.cursorStatus(mousePositon))
+                    {
+                        if (currentNight == 0) { menuArrow.setPosition(105, 771); }
+                        else { menuArrow.setPosition(105, 857); }
+                        window.draw(menuArrow);
+                    }
+                    newGameButton.draw(window);
+                    continueButton.draw(window);
+                    quitButton.draw(window);
+                    if (menuMusic.getStatus() != sf::Music::Playing) { menuMusic.play(); }
                 }
-                else { _fixButton.setTexture(_data["consistent"]); }
-                target.draw(_fixButton);
+                break;
+            case FNAtF::Position::night:
+                // Ночь
+                {
+                    if (officeAmbient.getStatus() != sf::Music::Playing) { officeAmbient.play(); }
+                    nightClock.start();
+                    office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed, monitor.getStatus());
+                    office.draw(window);
+                    snowmanJS.update();
+                    snowmanJS.draw(window);
+                    bearJS.update();
+                    bearJS.draw(window);
+                    breakingCams.update();
+                    breakingCams.draw(window);
+                    monitor.update(mousePositon, isMousePressed);
+                    monitor.draw(window, currentNight);
+                    switch (currentNight)
+                    {
+                        case 1:
+                            snowman.update();
+                            break;
+                        case 2:
+                            snowman.update();
+                            break;
+                        case 3:
+                            snowman.update();
+                            bear.update();
+                            break;
+                        case 4:
+                            snowman.update();
+                            bear.update();
+                            break;
+                        case 5:
+                        case 6:
+                            break;
+                    }
+                    if (monitor.getStatus())
+                    {
+                        // Кнопки камер на мониторе
+                        cam1.update(mousePositon, isMousePressed);
+                        cam1.draw(window);
+                        cam2.update(mousePositon, isMousePressed);
+                        cam2.draw(window);
+                        cam3.update(mousePositon, isMousePressed);
+                        cam3.draw(window);
+                        cam4.update(mousePositon, isMousePressed);
+                        cam4.draw(window);
+                        cam5.update(mousePositon, isMousePressed);
+                        cam5.draw(window);
+                        cam6.update(mousePositon, isMousePressed);
+                        cam6.draw(window);
+                    }
+                    nightClock.draw(monitor.getStatus(), window);
+                    if (nightClock.getHour() >= 6)
+                    {
+                        officeAmbient.stop();
+                        if (currentNight < 6) { currentNight++; }
+                        FNAtF::save("../data/saves/savefile.txt", currentNight);
+                        nightEnd.play();
+                        inGamePosition = FNAtF::Position::cutscene;
+                    }
+                    if (bearJS.getStatus() == FNAtF::CutsceneStatus::end || snowmanJS.getStatus() == FNAtF::CutsceneStatus::end || breakingCams.isGameEnd())
+                    {
+                        officeAmbient.stop();
+                        gameoverCutscene.play();
+                        inGamePosition = FNAtF::Position::cutscene;
+                    }
+                }
+                break;
+            case FNAtF::Position::minigame:
+                MGLocation.update(MGCharacter);
+                MGLocation.draw(window);
+                MGCharacter.update(WPressed, SPressed, APressed, DPressed);
+                MGCharacter.draw(window);
+                window.draw(MGEffect);
+                break;
+            case FNAtF::Position::cutscene:
+                nightCutscene.update();
+                nightCutscene.draw(window);
+                if (nightCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                {
+                    inGamePosition = FNAtF::Position::night;
+                    nightCutscene.reset();
+                }
+                nightEnd.update();
+                nightEnd.draw(window);
+                if (nightEnd.getStatus() == FNAtF::CutsceneStatus::end)
+                {
+                    inGamePosition = FNAtF::Position::minigame;
+                    nightEnd.reset();
+                    MGLocation.updateNight(currentNight);
+                }
+                gameoverCutscene.update();
+                gameoverCutscene.draw(window);
+                if (gameoverCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                {
+                    newGameButton.update(mousePositon, isMousePressed);
+                    continueButton.update(mousePositon, isMousePressed);
+                    inGamePosition = FNAtF::Position::menu;
+                    gameoverCutscene.reset();
+                }
+                breakingCams.reset();
+                snowmanJS.reset();
+                bearJS.reset();
+                nightClock.restart();
+                snowman.reset();
+                bear.reset();
+                monitor.reset();
+                office.reset();
+                bg.reset();
                 break;
         }
-    }
-}
-void FNAtF::Monitor::use()
-{
-    if (!_timerStatus)
-    {
-        _timerStatus = true;
-        _timer.restart();
-        if (_isUp)
-        {
-            _monitorAnim--;
-            _isUp = false;
-        }
-        else { _monitorAnim++; }
-    }
-}
-void FNAtF::Monitor::switchCam(unsigned num)
-{
-    if (!_isAlarmFixing) { _curCam = num; }
-}
-void FNAtF::Monitor::update(sf::Vector2f mousePositon, bool isMousePressed)
-{
-    if ((_monitorAnim == 0 || _monitorAnim == 6) && _timerStatus)
-    {
-        if (_monitorAnim == 6) { _isUp = true; }
-        _timerStatus = false;
-        _prevStatus = _isUp;
-    }
-    if (_timerStatus && _timer.getElapsedTime().asMilliseconds() >= monitorAnimMoveSpeed)
-    {
-        switch (_prevStatus)
-        {
-            case true:
-                _monitorAnim--;
-                _timer.restart();
-                break;
-            case false:
-                _monitorAnim++;
-                _timer.restart();
-                break;
-        }
-    }
-    if (_noiseTimer.getElapsedTime().asMilliseconds() >= monitorAnimMoveSpeed)
-    {
-        ++_curNoise %= 8;
-        _noiseTimer.restart();
-        _line.move(0, 10);
-    }
-    if (_line.getPosition().y >= 1097) { _line.setPosition(0, -16); }
-    if (isMouseInRectangle(mousePositon, {633, 907}, {991, 971}) && isMousePressed && !_isAlarmFixing && _brokenCam == _curCam && _isUp)
-    {
-        _isAlarmFixing = true;
-        WT.wait(cameraFixingTime);
-    }
-    if (_isAlarmFixing && !WT.status())
-    {
-        _cams[_brokenCam - 1].get().removeAlarm();
-        _brokenCam = 0;
-        _isAlarmFixing = false;
-    }
-}
-bool FNAtF::Monitor::getStatus() const { return _isUp; }
-void FNAtF::Monitor::breakCam(unsigned cam) { if (cam >= 2 && cam <= 5) { _brokenCam = cam; }}
-bool FNAtF::Monitor::isAlarmFixing() const { return _isAlarmFixing; }
-std::reference_wrapper<FNAtF::Camera> FNAtF::Monitor::getCam(unsigned num) const
-{
-    if (num >= 1 && num <= 6) { return _cams[num - 1]; }
-    return _cams[0];
-}
-
-FNAtF::BreakingCams::BreakingCams(Monitor& monitor) : _monitor(std::ref(monitor)) {}
-void FNAtF::BreakingCams::update()
-{
-    if (_brokenCam == 0 && !WT.status())
-    {
-        _brokenCam = (rand() % 4) + 2;
-        WT.wait(alarmTime);
-        _monitor.get().breakCam(_brokenCam);
-    }
-    if (_brokenCam != 0 && WT.status() && _monitor.get().isAlarmFixing()) { fixCam(_brokenCam); }
-}
-void FNAtF::BreakingCams::fixCam(unsigned cam)
-{
-    _brokenCam = 0;
-    WT.reset();
-    WT.wait(cameraFixingTime + (rand() % 48000) + 12000);
-}
-bool FNAtF::BreakingCams::isGameEnd()
-{
-    if (_brokenCam != 0 && !WT.status()) { return true; }
-    return false;
-}
-void FNAtF::BreakingCams::reset()
-{
-    _brokenCam = 0;
-    WT.reset();
-    WT.wait((rand() % 48000) + 20000);
-}
-
-FNAtF::Jumpscare::Jumpscare(const std::string& imagesPath, const std::string& soundPath)
-{
-    for (unsigned i = 1; i < jumpscareFramesCount + 1; i++)
-    {
-        sf::Texture t;
-        if (i < 10)
-        {
-            if (!t.loadFromFile(imagesPath + "/000" + std::to_string(i) + ".png"))
-            {
-                throw GameError("Failed to open image file. File path:" + imagesPath + "/000" + std::to_string(i) + ".png");
-            }
-        }
-        else
-        {
-            if (!t.loadFromFile(imagesPath + "/00" + std::to_string(i) + ".png"))
-            {
-                throw GameError("Failed to open image file. File path:" + imagesPath + "/00" + std::to_string(i) + ".png");
-            }
-        }
-        _data.push_back(t);
-    }
-    if (!_buffer.loadFromFile(soundPath)) { throw GameError("Failed to open sound file. File path:" + soundPath); }
-    _sound.setBuffer(_buffer);
-    _black.setScale(1920, 1080);
-    _black.setFillColor(sf::Color::Black);
-}
-void FNAtF::Jumpscare::play()
-{
-    if (_status == FNAtF::CutsceneStatus::waiting)
-    {
-        _status = FNAtF::CutsceneStatus::playing;
-        _timer.restart();
-    }
-}
-void FNAtF::Jumpscare::reset()
-{
-    _timer.restart();
-    _curFrame = 0;
-    _isAttack = 0;
-    _status = FNAtF::CutsceneStatus::waiting;
-    _isSoundPlayed = false;
-    _sound.stop();
-}
-void FNAtF::Jumpscare::update()
-{
-    if (_status == FNAtF::CutsceneStatus::playing)
-    {
-        _sprite.setTexture(_data[_curFrame]);
-        if (_timer.getElapsedTime().asMilliseconds() > 3700 && !_isAttack)
-        {
-            _isAttack = true;
-            _timer.restart();
-        }
-        if (_isAttack && (_timer.getElapsedTime().asMilliseconds() >= jumpscareAnimSpeed) && (_curFrame < jumpscareFramesCount))
-        {
-            if (_curFrame == 8 && !_isSoundPlayed)
-            {
-                _sound.play();
-                _isSoundPlayed = true;
-            }
-            _curFrame++;
-            _timer.restart();
-            if (_curFrame == jumpscareFramesCount) { _status = FNAtF::CutsceneStatus::end; }
-        }
-    }
-}
-void FNAtF::Jumpscare::draw(sf::RenderTarget& target)
-{
-    if (_status == FNAtF::CutsceneStatus::playing)
-    {
-        if (_isAttack) { target.draw(_sprite); }
-        else
-        {
-            if ((_timer.getElapsedTime().asMilliseconds() > 300 && _timer.getElapsedTime().asMilliseconds() <= 400) ||
-            (_timer.getElapsedTime().asMilliseconds() > 600 && _timer.getElapsedTime().asMilliseconds() <= 750) ||
-            (_timer.getElapsedTime().asMilliseconds() > 900 && _timer.getElapsedTime().asMilliseconds() <= 1000) ||
-            (_timer.getElapsedTime().asMilliseconds() > 1500 && _timer.getElapsedTime().asMilliseconds() <= 1650) ||
-            (_timer.getElapsedTime().asMilliseconds() > 2500 && _timer.getElapsedTime().asMilliseconds() <= 2600) ||
-            (_timer.getElapsedTime().asMilliseconds() > 2700 && _timer.getElapsedTime().asMilliseconds() <= 3700))
-            {
-                target.draw(_black);
-            }
-        }
-    }
-}
-FNAtF::CutsceneStatus FNAtF::Jumpscare::getStatus() const { return _status; }
-
-FNAtF::MinigameLocation::MinigameLocation()
-{
-    for (const auto& path : _paths)
-    {
-        if (path.second == "room1")
-        {
-            if (!_room1.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "room2")
-        {
-            if (!_room2.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "room3")
-        {
-            if (!_room3.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "room4")
-        {
-            if (!_room4.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "room5")
-        {
-            if (!_room5.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "room6")
-        {
-            if (!_room6.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "hall1")
-        {
-            if (!_hall1.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "hall2")
-        {
-            if (!_hall2.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else if (path.second == "office")
-        {
-            if (!_office.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
-        }
-        else { throw GameError("Unknown name to open image file. File path:" + path.first); }
-    }
-}
-void FNAtF::MinigameLocation::updateNight(unsigned night)
-{
-    _night = night;
-    switch(_night)
-    {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-            _position = room2;
-            _sprite.setTexture(_room2);
-            break;
-    }
-}
-void FNAtF::MinigameLocation::right()
-{
-    switch(_position)
-    {
-        case room3:
-            _position = room4;
-            _sprite.setTexture(_room4);
-            break;
-        case room5:
-            _position = room6;
-            _sprite.setTexture(_room6);
-            break;
-        case office:
-            _position = hall2;
-            _sprite.setTexture(_hall2);
-            break;
-        case hall1:
-            _position = office;
-            _sprite.setTexture(_office);
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::MinigameLocation::left()
-{
-    switch(_position)
-    {
-        case room4:
-            _position = room3;
-            _sprite.setTexture(_room3);
-            break;
-        case room6:
-            _position = room5;
-            _sprite.setTexture(_room5);
-            break;
-        case hall2:
-            _position = office;
-            _sprite.setTexture(_office);
-            break;
-        case office:
-            _position = hall1;
-            _sprite.setTexture(_hall1);
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::MinigameLocation::up()
-{
-    switch(_position)
-    {
-        case room3:
-            _position = room1;
-            _sprite.setTexture(_room1);
-            break;
-        case room4:
-            _position = room2;
-            _sprite.setTexture(_room2);
-            break;
-        case room5:
-            _position = room3;
-            _sprite.setTexture(_room3);
-            break;
-        case hall1:
-            _position = room5;
-            _sprite.setTexture(_room5);
-            break;
-        case hall2:
-            _position = room6;
-            _sprite.setTexture(_room6);
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::MinigameLocation::down()
-{
-    switch(_position)
-    {
-        case room1:
-            _position = room3;
-            _sprite.setTexture(_room3);
-            break;
-        case room2:
-            _position = room4;
-            _sprite.setTexture(_room4);
-            break;
-        case room3:
-            _position = room5;
-            _sprite.setTexture(_room5);
-            break;
-        case room5:
-            _position = hall1;
-            _sprite.setTexture(_hall1);
-            break;
-        case room6:
-            _position = hall2;
-            _sprite.setTexture(_hall2);
-            break;
-        default:
-            break;
-    }
-}
-void FNAtF::MinigameLocation::update(MinigameCharacter& character)
-{
-    if (character.getCharacterBounds().left >= 1920) { right(); }
-    if (character.getCharacterBounds().top >= 1080) { down(); }
-    if ((character.getCharacterBounds().top + character.getCharacterBounds().height) <= 0) { up(); }
-    if ((character.getCharacterBounds().left + character.getCharacterBounds().width) <= 0) { left(); }
-
-    // Проверка коллизий
-    for (const auto& i : _collisionsData[_position])
-    {
-        character.stop(i.checkCollision(character.getCharacterBounds()));
-    }
-}
-void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_sprite); }
-
-FNAtF::MinigameCharacter::MinigameCharacter()
-{
-    _upTexture.loadFromFile("../data/textures/character.png");
-    _downTexture.loadFromFile("../data/textures/character.png");
-    _leftTexture.loadFromFile("../data/textures/character.png");
-    _rightTexture.loadFromFile("../data/textures/character.png");
-    _sprite.setPosition(960, 540);
-    _sprite.setTexture(_downTexture);
-}
-sf::FloatRect FNAtF::MinigameCharacter::getCharacterBounds() const { return _sprite.getGlobalBounds(); }
-void FNAtF::MinigameCharacter::update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed)
-{
-    if (getCharacterBounds().left >= 1920) { _sprite.setPosition(0, _sprite.getPosition().y); }
-    if (getCharacterBounds().top >= 1080) { _sprite.setPosition(_sprite.getPosition().x, 0); }
-    if ((getCharacterBounds().top + getCharacterBounds().height) <= 0) { _sprite.setPosition(_sprite.getPosition().x, 1080 - getCharacterBounds().height); }
-    if ((getCharacterBounds().left + getCharacterBounds().width) <= 0) { _sprite.setPosition(1920 - getCharacterBounds().width, _sprite.getPosition().y); }
-
-    // Движение
-    if (isWPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
-    {
-        _sprite.move(0, -1 * static_cast<int>(minigameCharacterMovePixels));
-        _sprite.setTexture(_upTexture);
-    }
-    if (isSPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
-    {
-        _sprite.move(0, minigameCharacterMovePixels);
-        _sprite.setTexture(_downTexture);
-    }
-    if (isAPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
-    {
-        _sprite.move(-1 * static_cast<int>(minigameCharacterMovePixels), 0);
-        _sprite.setTexture(_leftTexture);
-    }
-    if (isDPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
-    {
-        _sprite.move(minigameCharacterMovePixels, 0);
-        _sprite.setTexture(_rightTexture);
-    }
-    if (_timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime) { _timer.restart(); }
-
-}
-void FNAtF::MinigameCharacter::draw(sf::RenderTarget& target) { target.draw(_sprite); }
-void FNAtF::MinigameCharacter::stop(FNAtF::Side stopSide)
-{
-    switch (stopSide)
-    {
-        case right:
-            _sprite.move(static_cast<int>(minigameCharacterMovePixels), 0);
-            break;
-        case left:
-            _sprite.move(-1 * static_cast<int>(minigameCharacterMovePixels), 0);
-            break;
-        case up:
-            _sprite.move(0, static_cast<int>(minigameCharacterMovePixels));
-            break;
-        case down:
-            _sprite.move(0, -1 * static_cast<int>(minigameCharacterMovePixels));
-            break;
-        default:
-            break;
+        window.display();
     }
 }

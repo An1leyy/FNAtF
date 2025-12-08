@@ -15,6 +15,14 @@
 
 namespace FNAtF
 {
+    enum Position
+    {
+        menu,
+        night,
+        minigame,
+        cutscene
+    };
+
     enum CutsceneStatus
     {
         waiting,
@@ -210,6 +218,7 @@ namespace FNAtF
             MenuBG& operator=(const MenuBG&) = delete;
             void update();
             void draw(sf::RenderTarget& target);
+            void reset();
     };
 
     class Collision
@@ -267,6 +276,8 @@ namespace FNAtF
             sf::Sprite _mainSprite;
             sf::RectangleShape _black{sf::Vector2f(100.0, 100.0)};
             unsigned _alarmClock = 0;
+            sf::SoundBuffer _buffer;
+            sf::Sound _sound;
         public:
             NightEndCutscene();
             NightEndCutscene(const NightEndCutscene&) = delete;

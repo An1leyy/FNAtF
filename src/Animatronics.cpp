@@ -24,6 +24,8 @@ void FNAtF::Animatronic::wait()
     _i--;
 }
 
+
+
 FNAtF::Snowman::Snowman(FNAtF::Monitor& monitor, Office& office) : Animatronic(monitor, office) {}
 void FNAtF::Snowman::update()
 {
@@ -47,7 +49,6 @@ void FNAtF::Snowman::update()
     }
     if (!WT.status() && _isBotActive)
     {
-        // std::cout<<"Snowman: "<<_paths[_diff][_curPath][_i]<<std::endl;
         if (_i >= _paths[_diff][_curPath].length())
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0') == 7)
@@ -136,6 +137,8 @@ void FNAtF::Snowman::update()
         } 
     }
 }
+
+
 FNAtF::Bear::Bear(FNAtF::Monitor& monitor, Office& office) : Animatronic(monitor, office) {}
 void FNAtF::Bear::update()
 {
@@ -159,7 +162,6 @@ void FNAtF::Bear::update()
     }
     if (!WT.status() && _isBotActive)
     {
-        // std::cout<<"Bear: "<<_paths[_diff][_curPath][_i]<<std::endl;
         if (_i >= _paths[_diff][_curPath].length())
         {
             if (static_cast<unsigned>(_paths[_diff][_curPath][_paths[_diff][_curPath].length() - 1] - '0') == 7)

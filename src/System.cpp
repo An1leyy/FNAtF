@@ -21,6 +21,8 @@ void FNAtF::WaitTimer::reset()
     _waitTimer.restart();
 }
 
+
+
 unsigned FNAtF::readSave(const std::string& path)
 {
     std::ifstream file(path);
@@ -41,8 +43,12 @@ void FNAtF::save(const std::string& path, unsigned night)
     else { throw GameError("Failed to open save file."); }
 }
 
+
+
 FNAtF::GameError::GameError(const std::string& msg) : message(msg) {}
 const char* FNAtF::GameError::what() const noexcept { return message.c_str(); }
+
+
 
 FNAtF::TexturesContainer::TexturesContainer()
 {
@@ -56,6 +62,8 @@ const sf::Texture& FNAtF::TexturesContainer::getTexture(std::string name) const
     if (_data.count(name) != 0) { return _data.at(name); }
     throw GameError("Unable to get texture.");
 }
+
+
 
 FNAtF::Button::Button(const sf::Texture& mainTexture, const sf::Texture& inactiveTexture, const sf::Texture& pressTexture, sf::Vector2f pos)
 : _mainTexture(mainTexture), _inactiveTexture(inactiveTexture), _pressTexture(pressTexture)
@@ -97,6 +105,8 @@ bool FNAtF::Button::cursorStatus(const sf::Vector2f& mousePosition)
     if (_sprite.getGlobalBounds().contains(mousePosition)) { return true; }
     return false;
 }
+
+
 
 FNAtF::MenuBG::MenuBG(const sf::Texture& bg1, const sf::Texture& bg2, const sf::Texture& bg3)
 {
@@ -172,6 +182,19 @@ void FNAtF::MenuBG::draw(sf::RenderTarget& target)
     }
     target.draw(_black);
 }
+void FNAtF::MenuBG::reset()
+{
+    _curBG = 0;
+    _timer.restart();
+    _activeSprite = 0;
+    _alpha = 255;
+    _randomTimer.restart();
+    _randomTime = 1000;
+    _sprite1.setPosition(0, -1845);
+    _sprite0.setPosition(0, 0);
+}
+
+
 
 FNAtF::Collision::Collision(sf::Vector2f leftTop, sf::Vector2f rightBot) : _leftTop(leftTop), _rightBot(rightBot) {}
 FNAtF::Side FNAtF::Collision::checkCollision(sf::FloatRect getCharacterBounds) const
@@ -194,6 +217,8 @@ FNAtF::Side FNAtF::Collision::checkCollision(sf::FloatRect getCharacterBounds) c
     }
     return none;
 }
+
+
 
 FNAtF::NightStartCutscene::NightStartCutscene()
 {
@@ -299,12 +324,17 @@ void FNAtF::NightStartCutscene::draw(sf::RenderTarget& target)
 }
 FNAtF::CutsceneStatus FNAtF::NightStartCutscene::getStatus() const { return _status; }
 
+
+
 FNAtF::NightEndCutscene::NightEndCutscene()
 {
     for (const auto& path : _paths)
     {
         if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
     }
+    if (!_buffer.loadFromFile("../data/sounds/clockalarm.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/clockalarm.ogg"); }
+    _sound.setBuffer(_buffer);
+    _sound.setVolume(100 * soundVolume);
     _mainSprite.setTexture(_data["6am"]);
     _black.setScale(1920, 1080);
     _black.setPosition(0, 0);
@@ -317,6 +347,7 @@ void FNAtF::NightEndCutscene::play()
     {
         _status = FNAtF::CutsceneStatus::playing;
         _timer.restart();
+        _sound.play();
     }
 }
 void FNAtF::NightEndCutscene::reset()
@@ -324,6 +355,7 @@ void FNAtF::NightEndCutscene::reset()
     _alarmClock = 0;
     _mainSprite.setColor(sf::Color(0, 0, 0, 0));
     _timer.restart();
+    _sound.stop();
     _status = FNAtF::CutsceneStatus::waiting;
 }
 void FNAtF::NightEndCutscene::update()
@@ -356,6 +388,8 @@ void FNAtF::NightEndCutscene::draw(sf::RenderTarget& target)
 }
 FNAtF::CutsceneStatus FNAtF::NightEndCutscene::getStatus() const { return _status; }
 
+
+
 FNAtF::GameoverCutscene::GameoverCutscene()
 {
     for (const auto& path : _paths)
@@ -363,7 +397,6 @@ FNAtF::GameoverCutscene::GameoverCutscene()
         if (!_data[path.second].loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
     }
     _mainSprite.setTexture(_data["gameover"]);
-    _mainSprite.setColor(sf::Color(0, 0, 0, 0));
     _black.setScale(1920, 1080);
     _black.setPosition(0, 0);
     _black.setFillColor(sf::Color(255, 0, 0, 255));
@@ -378,7 +411,6 @@ void FNAtF::GameoverCutscene::play()
 }
 void FNAtF::GameoverCutscene::reset()
 {
-    _mainSprite.setColor(sf::Color(0, 0, 0, 0));
     _redColorValue = 255;
     _timer.restart();
     _status = FNAtF::CutsceneStatus::waiting;
@@ -395,10 +427,8 @@ void FNAtF::GameoverCutscene::update()
         }
         if (_redColorValue == 0 && _timer.getElapsedTime().asMilliseconds() >= 3000)
         {
-            sf::sleep(sf::milliseconds(1000));
-            _mainSprite.setColor(sf::Color(255, 255, 255, 255));
-            sf::sleep(sf::milliseconds(5000));
-            _status = FNAtF::CutsceneStatus::end;
+            if (_timer.getElapsedTime().asMilliseconds() >= 4000) { _black.setFillColor(sf::Color(0, 0, 0, 0)); }
+            if (_timer.getElapsedTime().asMilliseconds() >= 9000) { _status = FNAtF::CutsceneStatus::end; }
         }
     }
 }
@@ -406,8 +436,8 @@ void FNAtF::GameoverCutscene::draw(sf::RenderTarget& target)
 {
     if (_status == FNAtF::CutsceneStatus::playing)
     {
-        target.draw(_black);
         target.draw(_mainSprite);
+        if (_redColorValue > 0) { target.draw(_black); }
     }
 }
 FNAtF::CutsceneStatus FNAtF::GameoverCutscene::getStatus() const { return _status; }
