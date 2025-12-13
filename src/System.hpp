@@ -90,6 +90,15 @@ namespace FNAtF
             const char* what() const noexcept override;
     };
 
+    class starterTip
+    {
+        private:
+            sf::Sprite _sprite;
+            sf::Texture _texture;
+            sf::Clock _timer;
+        public:
+    };
+
     class TexturesContainer
     {
         private:

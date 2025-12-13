@@ -76,11 +76,15 @@ _bearJumpscare(std::ref(bearJumpscare)), _monitor(std::ref(monitor))
     }
     if (!_crawlingBuffer.loadFromFile("../data/sounds/ventcrawling.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/ventcrawling.ogg"); }
     if (!_flashlightBuffer.loadFromFile("../data/sounds/windowlamp.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/windowlamp.ogg"); }
+    if (!_ventKnockBuffer.loadFromFile("../data/sounds/ventknock.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/ventknock.ogg"); }
     _ventCrawlingSound.setBuffer(_crawlingBuffer);
     _ventCrawlingSound.setVolume(100 * soundVolume);
     _ventCrawlingSound.setAttenuation(50); 
     _flashlightSound.setBuffer(_flashlightBuffer);
     _flashlightSound.setVolume(10 * soundVolume);
+    _ventKnockSound.setBuffer(_ventKnockBuffer);
+    _ventKnockSound.setAttenuation(50);
+    _ventKnockSound.setVolume(100 * soundVolume);
 }
 void FNAtF::Office::setView(unsigned view)
 {
@@ -260,7 +264,7 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                     }
                     else
                     {
-                        std::cout<<"лаки."<<std::endl;
+                        if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
                     }
                     break;
                 case 2:
@@ -275,7 +279,7 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                     }
                     else
                     {
-                        std::cout<<"лаки."<<std::endl;
+                        if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
                     }
                     break;
                 case 3:
@@ -290,12 +294,16 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                     }
                     else
                     {
-                        std::cout<<"лаки."<<std::endl;
+                        if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
                     }
                     break;
             }
-            _snowmanAttack = false;
-            _isBotAttacking = false;
+            if (_attackTimer.getElapsedTime().asMilliseconds() > 11500)
+            {
+                _snowmanAttack = false;
+                _isBotAttacking = false;
+            }
+            
         }
         if (_bearAttack)
         {
@@ -303,7 +311,7 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
             {
                 if (_bearVentClicks >= ((rand() % 4) + 3))
                 {
-                    std::cout<<"лаки."<<std::endl;
+                    // std::cout<<"лаки."<<std::endl;
                     _bearVentClicks = 0;
                 }
                 else
@@ -313,8 +321,8 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                         _monitor.get().use();
                         isMousePressed = false;
                     }
-                    std::cout<<"bear attack"<<std::endl;
                     _bearJumpscare.get().play();
+                    _ventCrawlingSound.stop();
                 }
                 _bearAttack = false;
                 _isBotAttacking = false;
@@ -347,7 +355,6 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 }
                 if (!isMousePressed) { _flashlight = true; }
             }
-            std::cout<<_bearVentClicks<<std::endl;
         }
     }
 }
@@ -458,6 +465,7 @@ void FNAtF::Office::reset()
     _isBotAttacking = false;
     _snowmanAttack = false;
     _bearAttack = false;
+    _ventCrawlingSound.stop();
 }
 
 
@@ -496,7 +504,8 @@ bool FNAtF::Camera::isWorking()
 }
 void FNAtF::Camera::breakCam()
 {
-    WT.wait(750);
+    WT.wait(500);
+    
 }
 void FNAtF::Camera::removeAlarm()
 {
@@ -842,7 +851,7 @@ FNAtF::BreakingCams::BreakingCams(Monitor& monitor) : _monitor(std::ref(monitor)
 {
     if (!_buffer.loadFromFile("../data/sounds/siren.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/siren.ogg"); }
     _sound.setBuffer(_buffer);
-    _sound.setVolume(75 * soundVolume);
+    _sound.setVolume(35 * soundVolume);
     if (!_alertTexture.loadFromFile("../data/textures/alert.png")) { throw GameError("Failed to open sound file. File path: ../data/textures/alert.png"); }
     _sprite.setTexture(_alertTexture);
     _sprite.setPosition(1743, 917);
@@ -1175,10 +1184,10 @@ void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_spri
 
 FNAtF::MinigameCharacter::MinigameCharacter()
 {
-    _upTexture.loadFromFile("../data/textures/character.png");
-    _downTexture.loadFromFile("../data/textures/character.png");
-    _leftTexture.loadFromFile("../data/textures/character.png");
-    _rightTexture.loadFromFile("../data/textures/character.png");
+    _upTexture.loadFromFile("../data/textures/character2.png");
+    _downTexture.loadFromFile("../data/textures/character1.png");
+    _leftTexture.loadFromFile("../data/textures/character3.png");
+    _rightTexture.loadFromFile("../data/textures/character4.png");
     _sprite.setPosition(960, 540);
     _sprite.setTexture(_downTexture);
 }

@@ -190,8 +190,12 @@ void FNAtF::MenuBG::reset()
     _alpha = 255;
     _randomTimer.restart();
     _randomTime = 1000;
-    _sprite1.setPosition(0, -1845);
     _sprite0.setPosition(0, 0);
+    _sprite0.setTexture(_data[0]);
+    _sprite1.setTexture(_data[1]);
+    _sprite1.setPosition(0, -1845);
+    _sprite0.setColor(sf::Color(255, 255, 255, 255));
+    _sprite1.setColor(sf::Color(255, 255, 255, 0));
 }
 
 

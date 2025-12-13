@@ -181,7 +181,7 @@ void FNAtF::Bear::update()
                     if (!_office.get().bearAttack(1))
                     {
                         wait();
-                        _office.get().addSnowman();
+                        _office.get().addBear();
                     }
                     else { _isBotActive = false; }
                     break;

@@ -269,8 +269,10 @@ namespace FNAtF
             sf::Clock _attackTimer;
             sf::SoundBuffer _crawlingBuffer;
             sf::SoundBuffer _flashlightBuffer;
+            sf::SoundBuffer _ventKnockBuffer;
             sf::Sound _ventCrawlingSound;
             sf::Sound _flashlightSound;
+            sf::Sound _ventKnockSound;
             bool _flashlight = true;
             unsigned _bearVentClicks = 0;
             std::reference_wrapper<Jumpscare> _snowmanJumpscare;

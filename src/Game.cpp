@@ -23,6 +23,14 @@ void Game::start()
     bool isMousePressed = false;
     FNAtF::Position inGamePosition = FNAtF::Position::menu;
 
+    // Подсказка
+    sf::Sprite tipSprite;
+    tipSprite.setPosition({532, 26});
+    sf::Texture tip;
+    if (!tip.loadFromFile("../data/textures/tip.png")) { throw FNAtF::GameError("Failed to open music file. File path: ../data/sounds/tip.png"); }
+    tipSprite.setTexture(tip);
+    FNAtF::WaitTimer tipWT;
+
     // Экран загрузки
     sf::Sprite loading;
     sf::Texture loadingScreen;
@@ -45,7 +53,7 @@ void Game::start()
     menuWindow.setPosition(1287, 0);
     sf::Sprite menuStar(textures.getTexture("menuStar"));
     menuStar.setPosition(716, 445);
-    // Временное заполнение для миниигры
+    // Заполнение для миниигры
     sf::Texture _MGEffect;
     _MGEffect.loadFromFile("../data/textures/minigameeffect.png");
     sf::Sprite MGEffect(_MGEffect);
@@ -97,7 +105,7 @@ void Game::start()
     FNAtF::BreakingCams breakingCams(monitor);
     // Создание офиса со скримерами
     FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
-    FNAtF::Jumpscare bearJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
+    FNAtF::Jumpscare bearJS("../data/jumpscares/bear", "../data/sounds/jumpscaresound.ogg");
     FNAtF::Office office(snowmanJS, bearJS, monitor);
     // Создание аниматроника
     FNAtF::Snowman snowman(monitor, office);
@@ -106,7 +114,6 @@ void Game::start()
     {
         // Получение информации о мыши
         sf::Vector2f mousePositon = window.mapPixelToCoords(sf::Mouse::getPosition(window));
-        // bool isMousePressed = sf::Mouse::isButtonPressed(sf::Mouse::Left);
         sf::Event event;
         while (window.pollEvent(event))
         {
@@ -115,6 +122,9 @@ void Game::start()
             if (newGameButton.getStatus() == FNAtF::Status::press && event.type == sf::Event::MouseButtonReleased && inGamePosition == FNAtF::Position::menu)
             {
                 currentNight = 1;
+                tipWT.wait(50000);
+                continueButton.setPosition({220, 760});
+                quitButton.setPosition({220, 846});
                 snowman.setDifficulty(FNAtF::BotDifficulty::easy);
                 FNAtF::save("../data/saves/savefile.txt", 1);
                 inGamePosition = FNAtF::Position::cutscene;
@@ -170,18 +180,6 @@ void Game::start()
                         case sf::Keyboard::Escape:
                             window.close();
                             break;
-                        // case sf::Keyboard::J:
-                        //     if (monitor.getStatus())
-                        //     {
-                        //         monitor.use();
-                        //         isMousePressed = false;
-                        //     }
-                        //     snowmanJS.play();
-                        //     FNAtF::save("../data/saves/savefile.txt", 2);
-                        //     break;
-                        // case sf::Keyboard::K:
-                        //     snowmanJS.reset();
-                        //     break;
                         case sf::Keyboard::Space:
                             if (inGamePosition == FNAtF::Position::night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing && bearJS.getStatus() != FNAtF::CutsceneStatus::playing)
                             {
@@ -276,8 +274,10 @@ void Game::start()
                 {
                     if (officeAmbient.getStatus() != sf::Music::Playing) { officeAmbient.play(); }
                     nightClock.start();
+                    if (snowmanJS.getStatus() == FNAtF::CutsceneStatus::playing || bearJS.getStatus() == FNAtF::CutsceneStatus::playing) { isMousePressed = false; }
                     office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed, monitor.getStatus());
                     office.draw(window);
+                    if (!monitor.getStatus() && tipWT.status()) { window.draw(tipSprite); }
                     snowmanJS.update();
                     snowmanJS.draw(window);
                     bearJS.update();
@@ -321,6 +321,7 @@ void Game::start()
                         cam5.draw(window);
                         cam6.update(mousePositon, isMousePressed);
                         cam6.draw(window);
+
                     }
                     nightClock.draw(monitor.getStatus(), window);
                     if (nightClock.getHour() >= 6)
@@ -340,46 +341,52 @@ void Game::start()
                 }
                 break;
             case FNAtF::Position::minigame:
-                MGLocation.update(MGCharacter);
-                MGLocation.draw(window);
-                MGCharacter.update(WPressed, SPressed, APressed, DPressed);
-                MGCharacter.draw(window);
-                window.draw(MGEffect);
+                // Миниигра
+                {
+                    MGLocation.update(MGCharacter);
+                    MGLocation.draw(window);
+                    MGCharacter.update(WPressed, SPressed, APressed, DPressed);
+                    MGCharacter.draw(window);
+                    window.draw(MGEffect);
+                }
                 break;
             case FNAtF::Position::cutscene:
-                nightCutscene.update();
-                nightCutscene.draw(window);
-                if (nightCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                // Катсцены
                 {
-                    inGamePosition = FNAtF::Position::night;
-                    nightCutscene.reset();
+                    nightCutscene.update();
+                    nightCutscene.draw(window);
+                    if (nightCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                    {
+                        inGamePosition = FNAtF::Position::night;
+                        nightCutscene.reset();
+                    }
+                    nightEnd.update();
+                    nightEnd.draw(window);
+                    if (nightEnd.getStatus() == FNAtF::CutsceneStatus::end)
+                    {
+                        inGamePosition = FNAtF::Position::minigame;
+                        nightEnd.reset();
+                        MGLocation.updateNight(currentNight);
+                    }
+                    gameoverCutscene.update();
+                    gameoverCutscene.draw(window);
+                    if (gameoverCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                    {
+                        newGameButton.update(mousePositon, isMousePressed);
+                        continueButton.update(mousePositon, isMousePressed);
+                        inGamePosition = FNAtF::Position::menu;
+                        gameoverCutscene.reset();
+                    }
+                    breakingCams.reset();
+                    snowmanJS.reset();
+                    bearJS.reset();
+                    nightClock.restart();
+                    snowman.reset();
+                    bear.reset();
+                    monitor.reset();
+                    office.reset();
+                    bg.reset();
                 }
-                nightEnd.update();
-                nightEnd.draw(window);
-                if (nightEnd.getStatus() == FNAtF::CutsceneStatus::end)
-                {
-                    inGamePosition = FNAtF::Position::minigame;
-                    nightEnd.reset();
-                    MGLocation.updateNight(currentNight);
-                }
-                gameoverCutscene.update();
-                gameoverCutscene.draw(window);
-                if (gameoverCutscene.getStatus() == FNAtF::CutsceneStatus::end)
-                {
-                    newGameButton.update(mousePositon, isMousePressed);
-                    continueButton.update(mousePositon, isMousePressed);
-                    inGamePosition = FNAtF::Position::menu;
-                    gameoverCutscene.reset();
-                }
-                breakingCams.reset();
-                snowmanJS.reset();
-                bearJS.reset();
-                nightClock.restart();
-                snowman.reset();
-                bear.reset();
-                monitor.reset();
-                office.reset();
-                bg.reset();
                 break;
         }
         window.display();
