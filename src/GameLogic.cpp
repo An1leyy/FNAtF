@@ -67,8 +67,8 @@ void FNAtF::NightClock::restart()
 
 
 
-FNAtF::Office::Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Monitor& monitor) : _snowmanJumpscare(std::ref(snowmanJumpscare)),
-_bearJumpscare(std::ref(bearJumpscare)), _monitor(std::ref(monitor))
+FNAtF::Office::Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Jumpscare& catJumpscare, Monitor& monitor) : _snowmanJumpscare(std::ref(snowmanJumpscare)),
+_bearJumpscare(std::ref(bearJumpscare)), _catJumpscare(std::ref(catJumpscare)), _monitor(std::ref(monitor))
 {
     for (const auto& path : _paths)
     {
@@ -150,6 +150,7 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 if (_flashlightSound.getStatus() != sf::Music::Playing) { _flashlightSound.play(); }
                 if (_snowman) { _sprite.setTexture(_data["office0snowman"]); }
                 else if (_bear) { _sprite.setTexture(_data["office0bear"]); }
+                else if (_cat) { _sprite.setTexture(_data["office0bear"]); }
                 else { _sprite.setTexture(_data["office0light"]); }
             }
             else
@@ -298,12 +299,11 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                     }
                     break;
             }
-            if (_attackTimer.getElapsedTime().asMilliseconds() > 11500)
+            if (_attackTimer.getElapsedTime().asMilliseconds() > 11000)
             {
                 _snowmanAttack = false;
                 _isBotAttacking = false;
             }
-            
         }
         if (_bearAttack)
         {
@@ -355,6 +355,117 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
                 }
                 if (!isMousePressed) { _flashlight = true; }
             }
+        }
+        if (_catAttack)
+        {
+            if (_cat1Attack)
+            {
+                switch (_attackedVent)
+                {
+                    case 1:
+                        if (!_vent1Status)
+                        {
+                            if (_monitor.get().getStatus())
+                            {
+                                _monitor.get().use();
+                                isMousePressed = false;
+                            }
+                            _catJumpscare.get().play();
+                        }
+                        else
+                        {
+                            if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
+                        }
+                        break;
+                    case 2:
+                        if (!_vent2Status)
+                        {
+                            if (_monitor.get().getStatus())
+                            {
+                                _monitor.get().use();
+                                isMousePressed = false;
+                            }
+                            _catJumpscare.get().play();
+                        }
+                        else
+                        {
+                            if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
+                        }
+                        break;
+                    case 3:
+                        if (!_vent3Status)
+                        {
+                            if (_monitor.get().getStatus())
+                            {
+                                _monitor.get().use();
+                                isMousePressed = false;
+                            }
+                            _catJumpscare.get().play();
+                        }
+                        else
+                        {
+                            if (_ventKnockSound.getStatus() != sf::Sound::Playing) { _ventKnockSound.play(); }
+                        }
+                        break;
+                }
+                if (_attackTimer.getElapsedTime().asMilliseconds() > 11000)
+                {
+                    _cat1Attack = false;
+                    _cat2Attack = true;
+                }
+            }
+            if (_cat2Attack)
+            {
+                if (_attackTimer.getElapsedTime().asMilliseconds() > 13000)
+                {
+                    if (_bearVentClicks >= ((rand() % 4) + 3))
+                    {
+                        _bearVentClicks = 0;
+                    }
+                    else
+                    {
+                        if (_monitor.get().getStatus())
+                        {
+                            _monitor.get().use();
+                            isMousePressed = false;
+                        }
+                        _catJumpscare.get().play();
+                        _ventCrawlingSound.stop();
+                    }
+                    _catAttack = false;
+                    _cat2Attack = false;
+                    _isBotAttacking = false;
+                }
+                else
+                {
+                    switch (_attackedVent)
+                    {
+                        case 1:
+                            if (isMousePressed && _flashlight && _view == 5)
+                            {
+                                _bearVentClicks++;
+                                _flashlight = false;
+                            }
+                            break;
+                        case 2:
+                            if (isMousePressed && _flashlight && _view == 10)
+                            {
+                                _bearVentClicks++;
+                                _flashlight = false;
+                            }
+                            break;
+                        case 3:
+                            if (isMousePressed && _flashlight && _view == 15)
+                            {
+                                _bearVentClicks++;
+                                _flashlight = false;
+                            }
+                            break;
+                    }
+                    if (!isMousePressed) { _flashlight = true; }
+                }
+            }
+            
         }
     }
 }
@@ -417,6 +528,15 @@ void FNAtF::Office::removeBear()
 {
     _bear = false;
 }
+bool FNAtF::Office::addCat()
+{
+    _cat = true;
+    return true;
+}
+void FNAtF::Office::removeCat()
+{
+    _cat = false;
+}
 bool FNAtF::Office::snowmanAttack(unsigned vent)
 {
     if (_isBotAttacking == false)
@@ -436,6 +556,20 @@ bool FNAtF::Office::bearAttack(unsigned vent)
     {
         _isBotAttacking = true;
         _bearAttack = true;
+        _attackTimer.restart();
+        _ventCrawlingSound.play();
+        _attackedVent = vent;
+        return true;
+    }
+    return false;
+}
+bool FNAtF::Office::catAttack(unsigned vent)
+{
+    if (_isBotAttacking == false)
+    {
+        _isBotAttacking = true;
+        _catAttack = true;
+        _cat1Attack = true;
         _attackTimer.restart();
         _ventCrawlingSound.play();
         _attackedVent = vent;
@@ -471,8 +605,8 @@ void FNAtF::Office::reset()
 
 
 FNAtF::Camera::Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
-const sf::Texture& camSB, const sf::Texture& camASB)
-: _cam(cam), _camA(camA), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB) {}
+const sf::Texture& camSB, const sf::Texture& camASB, const sf::Texture& camC, const sf::Texture& camAC)
+: _cam(cam), _camA(camA), _camS(camS), _camB(camB), _camAS(camAS), _camAB(camAB), _camSB(camSB), _camASB(camASB), _camC(camC), _camAC(camAC) {}
 const sf::Texture& FNAtF::Camera::getTexture()
 {
     switch (_curCam)
@@ -493,6 +627,10 @@ const sf::Texture& FNAtF::Camera::getTexture()
             return _camS;
         case camSB:
             return _camSB;
+        case camC:
+            return _camC;
+        case camAC:
+            return _camAC;
         default:
             return _cam;
     }
@@ -523,6 +661,8 @@ void FNAtF::Camera::removeAlarm()
         case camASB:
             _curCam = camSB;
             break;
+        case camAC:
+            _curCam = camC;
         default:
             break;
     }
@@ -555,6 +695,10 @@ void FNAtF::Camera::switchAlarm()
         case camSB:
             _curCam = camASB;
             break;
+        case camC:
+            _curCam = camAC;
+        case camAC:
+            _curCam = camC;
         default:
             break;
     }
@@ -599,6 +743,19 @@ void FNAtF::Camera::addBear()
             break;
     }
 }
+void FNAtF::Camera::addCat()
+{
+    switch (_curCam)
+    {
+        case cam:
+            _curCam = camC;
+            break;
+        case camA:
+            _curCam = camAC;
+        default:
+            break;
+    }
+}
 void FNAtF::Camera::removeSnowman()
 {
     switch (_curCam)
@@ -635,6 +792,19 @@ void FNAtF::Camera::removeBear()
         case camSB:
             _curCam = camS;
             break;
+        default:
+            break;
+    }
+}
+void FNAtF::Camera::removeCat()
+{
+    switch (_curCam)
+    {
+        case camC:
+            _curCam = cam;
+            break;
+        case camAC:
+            _curCam = camA;
         default:
             break;
     }
@@ -1184,12 +1354,35 @@ void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_spri
 
 FNAtF::MinigameCharacter::MinigameCharacter()
 {
-    _upTexture.loadFromFile("../data/textures/character2.png");
-    _downTexture.loadFromFile("../data/textures/character1.png");
-    _leftTexture.loadFromFile("../data/textures/character3.png");
-    _rightTexture.loadFromFile("../data/textures/character4.png");
+    for (const auto& path : _paths)
+    {
+        if (path.second == "up")
+        {
+            sf::Texture texture;
+            if (!texture.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+            _upTexture.push_back(texture);
+        }
+        if (path.second == "down")
+        {
+            sf::Texture texture;
+            if (!texture.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+            _downTexture.push_back(texture);
+        }
+        if (path.second == "left")
+        {
+            sf::Texture texture;
+            if (!texture.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+            _leftTexture.push_back(texture);
+        }
+        if (path.second == "right")
+        {
+            sf::Texture texture;
+            if (!texture.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+            _rightTexture.push_back(texture);
+        }
+    }
     _sprite.setPosition(960, 540);
-    _sprite.setTexture(_downTexture);
+    _sprite.setTexture(_downTexture[0]);
 }
 sf::FloatRect FNAtF::MinigameCharacter::getCharacterBounds() const { return _sprite.getGlobalBounds(); }
 void FNAtF::MinigameCharacter::update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed)
@@ -1202,28 +1395,69 @@ void FNAtF::MinigameCharacter::update(bool isWPressed, bool isSPressed, bool isA
     // Движение
     if (isWPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
     {
+        if (_curSprite == 0) { _curSprite = 1; }
         _sprite.move(0, -1 * static_cast<int>(minigameCharacterMovePixels));
-        _sprite.setTexture(_upTexture);
+        _curCharacterSide = up;
+        if (_spriteTimer.getElapsedTime().asMilliseconds() >= minigameCharacterSpriteDelay)
+        {
+            if (_curSprite == 1) { _curSprite = 2; }
+            else if (_curSprite == 2) { _curSprite = 1; }
+            _spriteTimer.restart();
+        }
     }
     if (isSPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
     {
+        if (_curSprite == 0) { _curSprite = 1; }
         _sprite.move(0, minigameCharacterMovePixels);
-        _sprite.setTexture(_downTexture);
+        _curCharacterSide = down;
+        if (_spriteTimer.getElapsedTime().asMilliseconds() >= minigameCharacterSpriteDelay)
+        {
+            if (_curSprite == 1) { _curSprite = 2; }
+            else if (_curSprite == 2) { _curSprite = 1; }
+            _spriteTimer.restart();
+        }
     }
     if (isAPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
     {
+        if (_curSprite == 0) { _curSprite = 1; }
         _sprite.move(-1 * static_cast<int>(minigameCharacterMovePixels), 0);
-        _sprite.setTexture(_leftTexture);
+        _curCharacterSide = left;
+        if (_spriteTimer.getElapsedTime().asMilliseconds() >= minigameCharacterSpriteDelay)
+        {
+            if (_curSprite == 1) { _curSprite = 2; }
+            else if (_curSprite == 2) { _curSprite = 1; }
+            _spriteTimer.restart();
+        }
     }
     if (isDPressed && _timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
     {
+        if (_curSprite == 0) { _curSprite = 1; }
         _sprite.move(minigameCharacterMovePixels, 0);
-        _sprite.setTexture(_rightTexture);
+        _curCharacterSide = right;
+        if (_spriteTimer.getElapsedTime().asMilliseconds() >= minigameCharacterSpriteDelay)
+        {
+            if (_curSprite == 1) { _curSprite = 2; }
+            else if (_curSprite == 2) { _curSprite = 1; }
+            _spriteTimer.restart();
+        }
     }
-    if (_timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime) { _timer.restart(); }
-
+    if (_timer.getElapsedTime().asMilliseconds() >= minigameCharacterMoveTime)
+    {
+        _timer.restart();
+    }
+    if (!isWPressed && !isSPressed && !isAPressed && !isDPressed)
+    {
+        _curSprite = 0;
+    }
 }
-void FNAtF::MinigameCharacter::draw(sf::RenderTarget& target) { target.draw(_sprite); }
+void FNAtF::MinigameCharacter::draw(sf::RenderTarget& target)
+{
+    if (_curCharacterSide == up) { _sprite.setTexture(_upTexture[_curSprite]); }
+    if (_curCharacterSide == down) { _sprite.setTexture(_downTexture[_curSprite]); }
+    if (_curCharacterSide == left) { _sprite.setTexture(_leftTexture[_curSprite]); }
+    if (_curCharacterSide == right) { _sprite.setTexture(_rightTexture[_curSprite]); }
+    target.draw(_sprite);
+}
 void FNAtF::MinigameCharacter::stop(FNAtF::Side stopSide)
 {
     switch (stopSide)

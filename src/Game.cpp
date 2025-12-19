@@ -85,31 +85,39 @@ void Game::start()
     // Создание монитора и камер
     FNAtF::Monitor monitor;
     FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
-    textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"));
+    textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"), textures.getTexture("cam1snowmanbear"), textures.getTexture("cam1snowmanbear"),
+    textures.getTexture("cam1bear"), textures.getTexture("cam1bear"));
     monitor.addCam(camera1);
     FNAtF::Camera camera2(textures.getTexture("cam2"), textures.getTexture("cam2alert"), textures.getTexture("cam2snowman"), textures.getTexture("cam2bear"),
-    textures.getTexture("cam2alertsnowman"), textures.getTexture("cam2alertbear"), textures.getTexture("cam2snowmanbear"), textures.getTexture("cam2alertsnowmanbear"));
+    textures.getTexture("cam2alertsnowman"), textures.getTexture("cam2alertbear"), textures.getTexture("cam2snowmanbear"), textures.getTexture("cam2alertsnowmanbear"),
+    textures.getTexture("cam2bear"), textures.getTexture("cam2alertbear"));
     monitor.addCam(camera2);
     FNAtF::Camera camera3(textures.getTexture("cam3"), textures.getTexture("cam3alert"), textures.getTexture("cam3snowman"), textures.getTexture("cam3bear"),
-    textures.getTexture("cam3alertsnowman"), textures.getTexture("cam3alertbear"), textures.getTexture("cam3snowmanbear"), textures.getTexture("cam3alertsnowmanbear"));
+    textures.getTexture("cam3alertsnowman"), textures.getTexture("cam3alertbear"), textures.getTexture("cam3snowmanbear"), textures.getTexture("cam3alertsnowmanbear"),
+    textures.getTexture("cam3bear"), textures.getTexture("cam3alertbear"));
     monitor.addCam(camera3);
     FNAtF::Camera camera4(textures.getTexture("cam4"), textures.getTexture("cam4alert"), textures.getTexture("cam4snowman"), textures.getTexture("cam4bear"),
-    textures.getTexture("cam4alertsnowman"), textures.getTexture("cam4alertbear"), textures.getTexture("cam4snowmanbear"), textures.getTexture("cam4alertsnowmanbear"));
+    textures.getTexture("cam4alertsnowman"), textures.getTexture("cam4alertbear"), textures.getTexture("cam4snowmanbear"), textures.getTexture("cam4alertsnowmanbear"),
+    textures.getTexture("cam4bear"), textures.getTexture("cam4alertbear"));
     monitor.addCam(camera4);
     FNAtF::Camera camera5(textures.getTexture("cam5"), textures.getTexture("cam5alert"), textures.getTexture("cam5snowman"), textures.getTexture("cam5bear"),
-    textures.getTexture("cam5alertsnowman"), textures.getTexture("cam5alertbear"), textures.getTexture("cam5snowmanbear"), textures.getTexture("cam5alertsnowmanbear"));
+    textures.getTexture("cam5alertsnowman"), textures.getTexture("cam5alertbear"), textures.getTexture("cam5snowmanbear"), textures.getTexture("cam5alertsnowmanbear"),
+    textures.getTexture("cam5bear"), textures.getTexture("cam5alertbear"));
     monitor.addCam(camera5);
     FNAtF::Camera camera6(textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6"), textures.getTexture("cam6bear"),
-    textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
+    textures.getTexture("cam6"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"), textures.getTexture("cam6bear"),
+    textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
     monitor.addCam(camera6);
     FNAtF::BreakingCams breakingCams(monitor);
     // Создание офиса со скримерами
     FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
     FNAtF::Jumpscare bearJS("../data/jumpscares/bear", "../data/sounds/jumpscaresound.ogg");
-    FNAtF::Office office(snowmanJS, bearJS, monitor);
+    FNAtF::Jumpscare catJS("../data/jumpscares/bear", "../data/sounds/jumpscaresound.ogg");
+    FNAtF::Office office(snowmanJS, bearJS, catJS, monitor);
     // Создание аниматроника
     FNAtF::Snowman snowman(monitor, office);
     FNAtF::Bear bear(monitor, office);
+    FNAtF::Cat cat(monitor, office);
     while (window.isOpen())
     {
         // Получение информации о мыши
@@ -151,6 +159,9 @@ void Game::start()
                         bear.setDifficulty(FNAtF::BotDifficulty::normal);
                         snowman.setDifficulty(FNAtF::BotDifficulty::hard);
                         break;
+                    case 5:
+                    case 6:
+                        cat.setDifficulty(FNAtF::BotDifficulty::hard);
                 }
                 menuMusic.stop();
             }
@@ -181,7 +192,8 @@ void Game::start()
                             window.close();
                             break;
                         case sf::Keyboard::Space:
-                            if (inGamePosition == FNAtF::Position::night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing && bearJS.getStatus() != FNAtF::CutsceneStatus::playing)
+                            if (inGamePosition == FNAtF::Position::night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing
+                            && bearJS.getStatus() != FNAtF::CutsceneStatus::playing && catJS.getStatus() != FNAtF::CutsceneStatus::playing)
                             {
                                 monitor.use();
                                 monitor.playSound();
@@ -205,6 +217,7 @@ void Game::start()
                     break;
             }
         }
+
         // Обработка зажатий клавиш
         bool APressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A);
         bool DPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::D);
@@ -212,7 +225,9 @@ void Game::start()
         bool SPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::S);
         bool RightPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Right);
         bool LeftPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Left);
+
         window.clear(sf::Color::Black);
+
         switch (inGamePosition)
         {
             case FNAtF::Position::menu:
@@ -274,7 +289,8 @@ void Game::start()
                 {
                     if (officeAmbient.getStatus() != sf::Music::Playing) { officeAmbient.play(); }
                     nightClock.start();
-                    if (snowmanJS.getStatus() == FNAtF::CutsceneStatus::playing || bearJS.getStatus() == FNAtF::CutsceneStatus::playing) { isMousePressed = false; }
+                    if (snowmanJS.getStatus() == FNAtF::CutsceneStatus::playing || bearJS.getStatus() == FNAtF::CutsceneStatus::playing
+                    || catJS.getStatus() == FNAtF::CutsceneStatus::playing) { isMousePressed = false; }
                     office.update(LeftPressed, RightPressed, APressed, DPressed, mousePositon, isMousePressed, monitor.getStatus());
                     office.draw(window);
                     if (!monitor.getStatus() && tipWT.status()) { window.draw(tipSprite); }
@@ -282,6 +298,8 @@ void Game::start()
                     snowmanJS.draw(window);
                     bearJS.update();
                     bearJS.draw(window);
+                    catJS.update();
+                    catJS.draw(window);
                     breakingCams.update();
                     breakingCams.draw(window);
                     monitor.update(mousePositon, isMousePressed);
@@ -304,6 +322,7 @@ void Game::start()
                             break;
                         case 5:
                         case 6:
+                            cat.update();
                             break;
                     }
                     if (monitor.getStatus())
@@ -332,7 +351,8 @@ void Game::start()
                         nightEnd.play();
                         inGamePosition = FNAtF::Position::cutscene;
                     }
-                    if (bearJS.getStatus() == FNAtF::CutsceneStatus::end || snowmanJS.getStatus() == FNAtF::CutsceneStatus::end || breakingCams.isGameEnd())
+                    if (catJS.getStatus() == FNAtF::CutsceneStatus::end || bearJS.getStatus() == FNAtF::CutsceneStatus::end
+                    || snowmanJS.getStatus() == FNAtF::CutsceneStatus::end || breakingCams.isGameEnd())
                     {
                         officeAmbient.stop();
                         gameoverCutscene.play();
@@ -343,9 +363,9 @@ void Game::start()
             case FNAtF::Position::minigame:
                 // Миниигра
                 {
+                    MGCharacter.update(WPressed, SPressed, APressed, DPressed);
                     MGLocation.update(MGCharacter);
                     MGLocation.draw(window);
-                    MGCharacter.update(WPressed, SPressed, APressed, DPressed);
                     MGCharacter.draw(window);
                     window.draw(MGEffect);
                 }
@@ -380,9 +400,11 @@ void Game::start()
                     breakingCams.reset();
                     snowmanJS.reset();
                     bearJS.reset();
+                    catJS.reset();
                     nightClock.restart();
                     snowman.reset();
                     bear.reset();
+                    cat.reset();
                     monitor.reset();
                     office.reset();
                     bg.reset();

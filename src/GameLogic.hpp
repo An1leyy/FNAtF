@@ -79,12 +79,14 @@ namespace FNAtF
             const sf::Texture& _camAB;
             const sf::Texture& _camSB;
             const sf::Texture& _camASB;
+            const sf::Texture& _camC;
+            const sf::Texture& _camAC;
             Cam _curCam = cam;
             bool _isWorking = true;
             WaitTimer WT;
         public:
             Camera(const sf::Texture& cam, const sf::Texture& camA, const sf::Texture& camS, const sf::Texture& camB, const sf::Texture& camAS, const sf::Texture& camAB,
-            const sf::Texture& camSB, const sf::Texture& camASB);
+            const sf::Texture& camSB, const sf::Texture& camASB, const sf::Texture& camC, const sf::Texture& camAC);
             const sf::Texture& getTexture();
             bool isWorking();
             void removeAlarm();
@@ -92,8 +94,10 @@ namespace FNAtF
             void switchAlarm();
             void addSnowman();
             void addBear();
+            void addCat();
             void removeSnowman();
             void removeBear();
+            void removeCat();
             void reset();
     };
 
@@ -261,10 +265,14 @@ namespace FNAtF
             WaitTimer _windowWT;
             bool _snowman = false;
             bool _bear = false;
+            bool _cat = false;
             bool _isWindowBroken = false;
             bool _isBotAttacking = false;
             bool _snowmanAttack = false;
             bool _bearAttack = false;
+            bool _catAttack = false;
+            bool _cat1Attack = false;
+            bool _cat2Attack = false;
             unsigned _attackedVent;
             sf::Clock _attackTimer;
             sf::SoundBuffer _crawlingBuffer;
@@ -277,9 +285,10 @@ namespace FNAtF
             unsigned _bearVentClicks = 0;
             std::reference_wrapper<Jumpscare> _snowmanJumpscare;
             std::reference_wrapper<Jumpscare> _bearJumpscare;
+            std::reference_wrapper<Jumpscare> _catJumpscare;
             std::reference_wrapper<Monitor> _monitor;
         public:
-            Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Monitor& monitor);
+            Office(Jumpscare& snowmanJumpscare, Jumpscare& bearJumpscare, Jumpscare& catJumpscare, Monitor& monitor);
             Office(const Office&) = delete;
             Office& operator=(const Office&) = delete;
             void update(bool isLeftPressed, bool isRightPressed, bool isAPressed, bool isDPressed, const sf::Vector2f& mousePosition, bool isMousePressed,  bool monitorStatus);
@@ -293,8 +302,11 @@ namespace FNAtF
             void removeSnowman();
             bool addBear();
             void removeBear();
+            bool addCat();
+            void removeCat();
             bool snowmanAttack(unsigned vent);
             bool bearAttack(unsigned vent);
+            bool catAttack(unsigned vent);
             void reset();
     };
 
@@ -326,12 +338,30 @@ namespace FNAtF
     class MinigameCharacter
     {
         private:
+            std::vector<std::pair<std::string, std::string>> _paths =
+            {
+                {"../data/textures/character2.png", "up"},
+                {"../data/textures/character2sprite1.png", "up"},
+                {"../data/textures/character2sprite2.png", "up"},
+                {"../data/textures/character1.png", "down"},
+                {"../data/textures/character1sprite1.png", "down"},
+                {"../data/textures/character1sprite2.png", "down"},
+                {"../data/textures/character3.png", "left"},
+                {"../data/textures/character3sprite1.png", "left"},
+                {"../data/textures/character3sprite2.png", "left"},
+                {"../data/textures/character4.png", "right"},
+                {"../data/textures/character4sprite1.png", "right"},
+                {"../data/textures/character4sprite2.png", "right"}
+            };
             sf::Clock _timer;
+            sf::Clock _spriteTimer;
             sf::Sprite _sprite;
-            sf::Texture _rightTexture;
-            sf::Texture _leftTexture;
-            sf::Texture _upTexture;
-            sf::Texture _downTexture;
+            std::vector<sf::Texture> _upTexture;
+            std::vector<sf::Texture> _downTexture;
+            std::vector<sf::Texture> _leftTexture;
+            std::vector<sf::Texture> _rightTexture;
+            unsigned _curSprite = 0;
+            Side _curCharacterSide = down;
         public:
             MinigameCharacter();
             MinigameCharacter(const MinigameCharacter&) = delete;

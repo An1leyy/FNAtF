@@ -13,6 +13,7 @@ namespace FNAtF
     constexpr unsigned jumpscareAnimSpeed = 35;
     constexpr unsigned minigameCharacterMovePixels = 12;
     constexpr unsigned minigameCharacterMoveTime = 25;
+    constexpr unsigned minigameCharacterSpriteDelay = 200;
     constexpr unsigned NightStartCutsceneDarkeningSpeed = 10;
     constexpr unsigned NightStartCutsceneNewspaperTime = 3000;
     constexpr unsigned NightScreenOnScreenTime = 3000;
@@ -25,6 +26,6 @@ namespace FNAtF
     constexpr std::pair<unsigned, unsigned> botNormalMoveDelay = {7, 12};
     constexpr std::pair<unsigned, unsigned> botHardMoveDelay = {4, 8};
     constexpr std::pair<unsigned, unsigned> botEasyBreakTime = {22, 35};
-    constexpr std::pair<unsigned, unsigned> botNormalBreakTime = {16, 25};
-    constexpr std::pair<unsigned, unsigned> botHardBreakTime = {13, 17};
+    constexpr std::pair<unsigned, unsigned> botNormalBreakTime = {18, 25};
+    constexpr std::pair<unsigned, unsigned> botHardBreakTime = {14, 18};
 }

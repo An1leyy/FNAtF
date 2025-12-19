@@ -376,6 +376,7 @@ void FNAtF::NightEndCutscene::update()
                 _timer.restart();
             }
         }
+        if (_alarmClock >= 10) { _sound.stop(); }
         if (_alarmClock >= 10 && _timer.getElapsedTime().asMilliseconds() >= 3000)
         {
             _status = FNAtF::CutsceneStatus::end;
