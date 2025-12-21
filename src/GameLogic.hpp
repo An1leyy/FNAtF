@@ -370,6 +370,7 @@ namespace FNAtF
             void update(bool isWPressed, bool isSPressed, bool isAPressed, bool isDPressed);
             void draw(sf::RenderTarget& target);
             void stop(Side stopSide);
+            void reset();
     };
 
     class MinigameLocation
@@ -387,6 +388,15 @@ namespace FNAtF
             sf::Texture _hall1;
             sf::Texture _hall2;
             sf::Texture _office;
+            sf::Sprite _catSprite;
+            sf::Texture _cat1;
+            sf::Texture _cat2;
+            sf::Sprite _snowmanSprite;
+            sf::Sprite _bunnySprite;
+            sf::Sprite _bearSprite;
+            sf::Texture _snowman;
+            sf::Texture _bunny;
+            sf::Texture _bear;
             std::vector<std::pair<std::string, std::string>> _paths =
             {
                 {"../data/textures/mgr1.png", "room1"},
@@ -397,13 +407,19 @@ namespace FNAtF
                 {"../data/textures/mgr6.png", "room6"},
                 {"../data/textures/mgh1.png", "hall1"},
                 {"../data/textures/mgh2.png", "hall2"},
-                {"../data/textures/mgof.png", "office"}
+                {"../data/textures/mgof.png", "office"},
+                {"../data/textures/cat1.png", "cat1"},
+                {"../data/textures/cat2.png", "cat2"},
+                {"../data/textures/snowmansprite.png", "snowman"},
+                {"../data/textures/bunnysprite.png", "bunny"},
+                {"../data/textures/bearsprite.png", "bear"},
             };
             std::unordered_map<Rooms, std::vector<Collision>> _collisionsData =
             {
                 {room1, {Collision({384, 0}, {1919, 59}), Collision({1792, 0}, {1919, 1079}), Collision({384, 0}, {511, 539}),
                 Collision({384, 480}, {1479, 539}), Collision({837, 540}, {961, 1079}), Collision({837, 1020}, {1151, 1100}),
-                Collision({1536, 1020}, {1919, 1100})}},
+                Collision({1536, 1020}, {1919, 1100}), Collision({814, 58}, {1308, 190}), Collision({1652, 851}, {1776, 1004}),
+                Collision({1646, 83}, {1770, 237}), Collision({962, 646}, {1092, 836})}},
                 {room2, {Collision({0, 0}, {1919, 59}), Collision({0, 0}, {127, 1100}), Collision({1792, 0}, {1919, 1100}),
                 Collision({784, 274}, {1791, 320}), Collision({0, 347}, {333, 875}), Collision({1484, 321}, {1791, 831})}},
                 {room3, {Collision({0, -100}, {1151, 59}), Collision({1536, 0}, {1919, 59}), Collision({0, -100}, {127, 1079}),
@@ -438,6 +454,6 @@ namespace FNAtF
             void up();
             void down();
             void update(MinigameCharacter& character);
-            void draw(sf::RenderTarget& target);
+            void draw(sf::RenderTarget& target) const;
     };
 }

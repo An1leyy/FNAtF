@@ -5,7 +5,7 @@ namespace FNAtF
 {
     constexpr float soundVolume = 0.1;
     constexpr unsigned menuBGMoveSpeed = 10;
-    constexpr unsigned hourLength = 86; //86
+    constexpr unsigned hourLength = 1; //86
     constexpr unsigned ventClosingTime = 40;
     constexpr unsigned recTickTime = 500;
     constexpr unsigned monitorAnimMoveSpeed = 25;
@@ -22,6 +22,8 @@ namespace FNAtF
     constexpr unsigned cameraFixingTime = 10000;
     constexpr unsigned alarmTime = 20000;
     constexpr unsigned gameoverDarkeningTickTime = 20;
+    constexpr unsigned minigameEndCutsceneTickTime = 2;
+    constexpr unsigned minigameEndCutscenePixels = 8;
     constexpr std::pair<unsigned, unsigned> botEasyMoveDelay = {12, 18};
     constexpr std::pair<unsigned, unsigned> botNormalMoveDelay = {7, 12};
     constexpr std::pair<unsigned, unsigned> botHardMoveDelay = {4, 8};

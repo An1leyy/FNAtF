@@ -314,4 +314,29 @@ namespace FNAtF
             void draw(sf::RenderTarget& target);
             CutsceneStatus getStatus() const;
     };
+
+    class MinigameEndCutscene
+    {
+        private:
+            sf::Sound _glitch;
+            sf::SoundBuffer _buffer;
+            bool _isSoundPlayed = false;
+            sf::Clock _timer;
+            CutsceneStatus _status = CutsceneStatus::waiting;
+            sf::RectangleShape _white{sf::Vector2f(1920, 1080)};
+            sf::RectangleShape _blackUp{sf::Vector2f(1920, 1080)};
+            sf::RectangleShape _blackDown{sf::Vector2f(1920, 1080)};
+            sf::RectangleShape _blackRight{sf::Vector2f(1920, 1080)};
+            sf::RectangleShape _blackLeft{sf::Vector2f(1920, 1080)};
+        public:
+            MinigameEndCutscene();
+            MinigameEndCutscene(const MinigameEndCutscene&) = delete;
+            MinigameEndCutscene& operator=(const MinigameEndCutscene&) = delete;
+            void play();
+            void reset();
+            void update();
+            void draw(sf::RenderTarget& target);
+            CutsceneStatus getStatus() const;
+    };
 }
+

@@ -53,16 +53,20 @@ void Game::start()
     menuWindow.setPosition(1287, 0);
     sf::Sprite menuStar(textures.getTexture("menuStar"));
     menuStar.setPosition(716, 445);
+
     // Заполнение для миниигры
     sf::Texture _MGEffect;
     _MGEffect.loadFromFile("../data/textures/minigameeffect.png");
     sf::Sprite MGEffect(_MGEffect);
     FNAtF::MinigameLocation MGLocation;
     FNAtF::MinigameCharacter MGCharacter;
+    FNAtF::MinigameEndCutscene MGEndCutscene;
+
     // Создание фона для меню
     FNAtF::MenuBG bg(textures.getTexture("menuBg1"), textures.getTexture("menuBg2"), textures.getTexture("menuBg1"));
     FNAtF::NightStartCutscene nightCutscene;
     FNAtF::GameoverCutscene gameoverCutscene;
+
     // Создание кнопок
     FNAtF::Button newGameButton(textures.getTexture("newGame"), textures.getTexture("newGame"), textures.getTexture("newGame"), {220, 674});
     FNAtF::Button continueButton(textures.getTexture("continue"), textures.getTexture("continue"), textures.getTexture("continue"), {220, 760});
@@ -78,10 +82,12 @@ void Game::start()
         continueButton.setPosition({1921, 1081});
         quitButton.setPosition({220, 760});
     }
+
     // Создание часов ночи
     FNAtF::NightClock nightClock(textures.getTexture("12am"), textures.getTexture("1am"), textures.getTexture("2am"),
     textures.getTexture("3am"), textures.getTexture("4am"), textures.getTexture("5am"));
     FNAtF::NightEndCutscene nightEnd;
+
     // Создание монитора и камер
     FNAtF::Monitor monitor;
     FNAtF::Camera camera1(textures.getTexture("cam1"), textures.getTexture("cam1"), textures.getTexture("cam1snowman"), textures.getTexture("cam1bear"),
@@ -109,15 +115,18 @@ void Game::start()
     textures.getTexture("cam6bear"), textures.getTexture("cam6bear"));
     monitor.addCam(camera6);
     FNAtF::BreakingCams breakingCams(monitor);
+
     // Создание офиса со скримерами
     FNAtF::Jumpscare snowmanJS("../data/jumpscares/snowman", "../data/sounds/jumpscaresound.ogg");
     FNAtF::Jumpscare bearJS("../data/jumpscares/bear", "../data/sounds/jumpscaresound.ogg");
     FNAtF::Jumpscare catJS("../data/jumpscares/bear", "../data/sounds/jumpscaresound.ogg");
     FNAtF::Office office(snowmanJS, bearJS, catJS, monitor);
-    // Создание аниматроника
+
+    // Создание аниматроников
     FNAtF::Snowman snowman(monitor, office);
     FNAtF::Bear bear(monitor, office);
     FNAtF::Cat cat(monitor, office);
+
     while (window.isOpen())
     {
         // Получение информации о мыши
@@ -190,6 +199,13 @@ void Game::start()
                     {
                         case sf::Keyboard::Escape:
                             window.close();
+                            break;
+                        case sf::Keyboard::J:
+                            if (inGamePosition == FNAtF::Position::minigame)
+                            {
+                                MGEndCutscene.play();
+                                inGamePosition = FNAtF::Position::cutscene;
+                            }
                             break;
                         case sf::Keyboard::Space:
                             if (inGamePosition == FNAtF::Position::night && snowmanJS.getStatus() != FNAtF::CutsceneStatus::playing
@@ -345,6 +361,7 @@ void Game::start()
                     nightClock.draw(monitor.getStatus(), window);
                     if (nightClock.getHour() >= 6)
                     {
+                        isMousePressed = false;
                         officeAmbient.stop();
                         if (currentNight < 6) { currentNight++; }
                         FNAtF::save("../data/saves/savefile.txt", currentNight);
@@ -385,8 +402,9 @@ void Game::start()
                     if (nightEnd.getStatus() == FNAtF::CutsceneStatus::end)
                     {
                         inGamePosition = FNAtF::Position::minigame;
+                        window.setMouseCursorVisible(false);
                         nightEnd.reset();
-                        MGLocation.updateNight(currentNight);
+                        MGLocation.updateNight(currentNight - 1);
                     }
                     gameoverCutscene.update();
                     gameoverCutscene.draw(window);
@@ -396,6 +414,16 @@ void Game::start()
                         continueButton.update(mousePositon, isMousePressed);
                         inGamePosition = FNAtF::Position::menu;
                         gameoverCutscene.reset();
+                    }
+                    MGEndCutscene.update();
+                    MGEndCutscene.draw(window);
+                    if (MGEndCutscene.getStatus() == FNAtF::CutsceneStatus::end)
+                    {
+                        newGameButton.update(mousePositon, isMousePressed);
+                        continueButton.update(mousePositon, isMousePressed);
+                        inGamePosition = FNAtF::Position::menu;
+                        window.setMouseCursorVisible(true);
+                        MGEndCutscene.reset();
                     }
                     breakingCams.reset();
                     snowmanJS.reset();
@@ -408,6 +436,7 @@ void Game::start()
                     monitor.reset();
                     office.reset();
                     bg.reset();
+                    MGCharacter.reset();
                 }
                 break;
         }

@@ -446,3 +446,83 @@ void FNAtF::GameoverCutscene::draw(sf::RenderTarget& target)
     }
 }
 FNAtF::CutsceneStatus FNAtF::GameoverCutscene::getStatus() const { return _status; }
+
+FNAtF::MinigameEndCutscene::MinigameEndCutscene()
+{
+    if (!_buffer.loadFromFile("../data/sounds/minigameglitch.ogg")) { throw GameError("Failed to open sound file. File path: ../data/sounds/minigameglitch.ogg"); }
+    _glitch.setBuffer(_buffer);
+    _glitch.setVolume(100 * soundVolume);
+    _glitch.setPitch(0.35);
+    _white.setPosition(0, 0);
+    _white.setFillColor(sf::Color(255, 255, 255, 255));
+    _blackUp.setPosition(0, -1080);
+    _blackUp.setFillColor(sf::Color(0, 0, 0, 255));
+    _blackDown.setPosition(0, 1080);
+    _blackDown.setFillColor(sf::Color(0, 0, 0, 255));
+    _blackRight.setPosition(1920, 0);
+    _blackRight.setFillColor(sf::Color(0, 0, 0, 255));
+    _blackLeft.setPosition(-1920, 0);
+    _blackLeft.setFillColor(sf::Color(0, 0, 0, 255));
+}
+void FNAtF::MinigameEndCutscene::play()
+{
+    if (_status == FNAtF::CutsceneStatus::waiting)
+    {
+        _status = FNAtF::CutsceneStatus::playing;
+        _timer.restart();
+    }
+}
+void FNAtF::MinigameEndCutscene::reset()
+{
+    _timer.restart();
+    _white.setPosition(0, 0);
+    _blackUp.setPosition(0, -1080);
+    _blackDown.setPosition(0, 1080);
+    _blackRight.setPosition(1920, 0);
+    _blackLeft.setPosition(-1920, 0);
+    _status = FNAtF::CutsceneStatus::waiting;
+    _isSoundPlayed = false;
+    _glitch.stop();
+}
+void FNAtF::MinigameEndCutscene::update()
+{
+    if (_status == FNAtF::CutsceneStatus::playing)
+    {
+        if (!_isSoundPlayed)
+        {
+            _glitch.play();
+            _isSoundPlayed = true;
+        }
+        if (_timer.getElapsedTime().asMilliseconds() >= minigameEndCutsceneTickTime)
+        {
+            if (_blackUp.getPosition().y < 539 - minigameEndCutscenePixels && _blackDown.getPosition().y > 540 + minigameEndCutscenePixels)
+            {
+                _blackUp.move(0, 1);
+                _blackDown.move(0, -1);
+                _timer.restart();
+            }
+            else if (_blackLeft.getPosition().x < 959 && _blackRight.getPosition().x > 960)
+            {
+                _blackLeft.move(2, 0);
+                _blackRight.move(-2, 0);
+                _timer.restart();
+            }
+            else
+            {
+                if (_timer.getElapsedTime().asMilliseconds() >= 3000) { _status = FNAtF::CutsceneStatus::end; }
+            }
+        }
+    }
+}
+void FNAtF::MinigameEndCutscene::draw(sf::RenderTarget& target)
+{
+    if (_status == FNAtF::CutsceneStatus::playing)
+    {
+        target.draw(_white);
+        target.draw(_blackUp);
+        target.draw(_blackDown);
+        target.draw(_blackRight);
+        target.draw(_blackLeft);
+    }
+}
+FNAtF::CutsceneStatus FNAtF::MinigameEndCutscene::getStatus() const { return _status; }

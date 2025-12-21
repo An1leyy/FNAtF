@@ -311,7 +311,6 @@ void FNAtF::Office::update(bool isLeftPressed, bool isRightPressed, bool isAPres
             {
                 if (_bearVentClicks >= ((rand() % 4) + 3))
                 {
-                    // std::cout<<"лаки."<<std::endl;
                     _bearVentClicks = 0;
                 }
                 else
@@ -600,6 +599,7 @@ void FNAtF::Office::reset()
     _snowmanAttack = false;
     _bearAttack = false;
     _ventCrawlingSound.stop();
+    _flashlightSound.stop();
 }
 
 
@@ -1212,8 +1212,35 @@ FNAtF::MinigameLocation::MinigameLocation()
         {
             if (!_office.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
         }
+        else if (path.second == "cat1")
+        {
+            if (!_cat1.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "cat2")
+        {
+            if (!_cat2.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "snowman")
+        {
+            if (!_snowman.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "bunny")
+        {
+            if (!_bunny.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "bear")
+        {
+            if (!_bear.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
         else { throw GameError("Unknown name to open image file. File path:" + path.first); }
     }
+    _catSprite.setPosition(962, 646);
+    _snowmanSprite.setTexture(_snowman);
+    _snowmanSprite.setPosition(110, 466);
+    _bunnySprite.setTexture(_bunny);
+    _bunnySprite.setPosition(1700, 141);
+    _bearSprite.setTexture(_bear);
+    _bearSprite.setPosition(1698, 465);
 }
 void FNAtF::MinigameLocation::updateNight(unsigned night)
 {
@@ -1221,13 +1248,30 @@ void FNAtF::MinigameLocation::updateNight(unsigned night)
     switch(_night)
     {
         case 1:
+            _position = room2;
+            _sprite.setTexture(_room2);
+            _catSprite.setTexture(_cat1);
+            break;
         case 2:
+            _position = room2;
+            _sprite.setTexture(_room2);
+            _catSprite.setTexture(_cat1);
+            break;
         case 3:
+            _position = room2;
+            _sprite.setTexture(_room2);
+            _catSprite.setTexture(_cat1);
+            break;
         case 4:
+            _position = room2;
+            _sprite.setTexture(_room2);
+            _catSprite.setTexture(_cat1);
+            break;
         case 5:
         case 6:
             _position = room2;
             _sprite.setTexture(_room2);
+            _catSprite.setTexture(_cat2);
             break;
     }
 }
@@ -1348,7 +1392,23 @@ void FNAtF::MinigameLocation::update(MinigameCharacter& character)
         character.stop(i.checkCollision(character.getCharacterBounds()));
     }
 }
-void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) { target.draw(_sprite); }
+void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) const
+{
+    target.draw(_sprite);
+    if (_position == room1)
+    {
+        target.draw(_catSprite);
+    }
+    if (_position == room2)
+    {
+        target.draw(_snowmanSprite);
+    }
+    if (_position == room4)
+    {
+        target.draw(_bunnySprite);
+        target.draw(_bearSprite);
+    }
+}
 
 
 
@@ -1477,4 +1537,11 @@ void FNAtF::MinigameCharacter::stop(FNAtF::Side stopSide)
         default:
             break;
     }
+}
+void FNAtF::MinigameCharacter::reset()
+{
+    _sprite.setPosition(960, 540);
+    _sprite.setTexture(_downTexture[0]);
+    _curSprite = 0;
+    _curCharacterSide = down;
 }
