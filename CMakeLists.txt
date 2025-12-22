@@ -7,11 +7,11 @@ if(MINGW)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static -static-libgcc -static-libstdc++")
 endif()
 
-# if(WIN32 AND NOT MINGW)
-#     set_target_properties(${PROJECT_NAME} PROPERTIES
-#         WIN32_EXECUTABLE TRUE
-#     )
-# endif()
+if(WIN32 AND NOT MINGW)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        WIN32_EXECUTABLE TRUE
+    )
+endif()
 
 set(CMAKE_CONFIGURATION_TYPES "Release" CACHE STRING "" FORCE)
 set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)

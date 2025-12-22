@@ -1172,7 +1172,7 @@ FNAtF::CutsceneStatus FNAtF::Jumpscare::getStatus() const { return _status; }
 
 
 
-FNAtF::MinigameLocation::MinigameLocation()
+FNAtF::MinigameLocation::MinigameLocation(MinigameEndCutscene& MGEnd) : _MGEnd(std::ref(MGEnd))
 {
     for (const auto& path : _paths)
     {
@@ -1232,6 +1232,14 @@ FNAtF::MinigameLocation::MinigameLocation()
         {
             if (!_bear.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
         }
+        else if (path.second == "key")
+        {
+            if (!_key.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
+        else if (path.second == "door")
+        {
+            if (!_door.loadFromFile(path.first)) { throw GameError("Failed to open image file. File path:" + path.first); }
+        }
         else { throw GameError("Unknown name to open image file. File path:" + path.first); }
     }
     _catSprite.setPosition(962, 646);
@@ -1241,6 +1249,10 @@ FNAtF::MinigameLocation::MinigameLocation()
     _bunnySprite.setPosition(1700, 141);
     _bearSprite.setTexture(_bear);
     _bearSprite.setPosition(1698, 465);
+    _keySprite.setPosition(941, 116);
+    _keySprite.setTexture(_key);
+    _doorSprite.setPosition(1152, 0);
+    _doorSprite.setTexture(_door);
 }
 void FNAtF::MinigameLocation::updateNight(unsigned night)
 {
@@ -1250,6 +1262,8 @@ void FNAtF::MinigameLocation::updateNight(unsigned night)
         case 1:
             _position = room2;
             _sprite.setTexture(_room2);
+            _isKeyActive = true;
+            _isDoorActive = true;
             _catSprite.setTexture(_cat1);
             break;
         case 2:
@@ -1379,6 +1393,8 @@ void FNAtF::MinigameLocation::down()
             break;
     }
 }
+void FNAtF::MinigameLocation::block() { _isBlocked = true; }
+void FNAtF::MinigameLocation::unblock() { _isBlocked = false; }
 void FNAtF::MinigameLocation::update(MinigameCharacter& character)
 {
     if (character.getCharacterBounds().left >= 1920) { right(); }
@@ -1390,6 +1406,38 @@ void FNAtF::MinigameLocation::update(MinigameCharacter& character)
     for (const auto& i : _collisionsData[_position])
     {
         character.stop(i.checkCollision(character.getCharacterBounds()));
+    }
+    if (_isBlocked)
+    {
+        for (const auto& i : _blockCollisions)
+        {
+            character.stop(i.checkCollision(character.getCharacterBounds()));
+        }
+    }
+    if (_isKeyActive && _position == office)
+    {
+        if (_keyCollision.checkCollision(character.getCharacterBounds()) != FNAtF::Side::none)
+        {
+            _isKeyActive = false;
+        }
+    }
+    if (_isDoorActive && _position == room3)
+    {
+        character.stop(_doorCollision.checkCollision(character.getCharacterBounds()));
+        if (_doorOpenCollision.checkCollision(character.getCharacterBounds()) != FNAtF::Side::none && _isKeyActive == false)
+        {
+            _isDoorActive = false;
+        }
+    }
+    if (_night == 1 && _position == room1 && !_MG1End)
+    {
+        block();
+        WT1.wait(3000);
+        _MG1End = true;
+    }
+    if (_MG1End && !WT1.status())
+    {
+        _MGEnd.get().play();
     }
 }
 void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) const
@@ -1403,11 +1451,27 @@ void FNAtF::MinigameLocation::draw(sf::RenderTarget& target) const
     {
         target.draw(_snowmanSprite);
     }
+    if (_position == room3 && _isDoorActive)
+    {
+        target.draw(_doorSprite);
+    }
     if (_position == room4)
     {
         target.draw(_bunnySprite);
         target.draw(_bearSprite);
     }
+    if (_position == office && _isKeyActive)
+    {
+        target.draw(_keySprite);
+    }
+}
+void FNAtF::MinigameLocation::reset()
+{
+    _isKeyActive = false;
+    _isBlocked = false;
+    _isDoorActive = false;
+    WT1.reset();
+    _MG1End = false;
 }
 
 

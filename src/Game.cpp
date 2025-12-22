@@ -58,9 +58,9 @@ void Game::start()
     sf::Texture _MGEffect;
     _MGEffect.loadFromFile("../data/textures/minigameeffect.png");
     sf::Sprite MGEffect(_MGEffect);
-    FNAtF::MinigameLocation MGLocation;
     FNAtF::MinigameCharacter MGCharacter;
     FNAtF::MinigameEndCutscene MGEndCutscene;
+    FNAtF::MinigameLocation MGLocation(MGEndCutscene);
 
     // Создание фона для меню
     FNAtF::MenuBG bg(textures.getTexture("menuBg1"), textures.getTexture("menuBg2"), textures.getTexture("menuBg1"));
@@ -385,6 +385,10 @@ void Game::start()
                     MGLocation.draw(window);
                     MGCharacter.draw(window);
                     window.draw(MGEffect);
+                    if (MGEndCutscene.getStatus() == FNAtF::CutsceneStatus::playing)
+                    {
+                        inGamePosition = FNAtF::Position::cutscene;
+                    }
                 }
                 break;
             case FNAtF::Position::cutscene:
@@ -424,6 +428,8 @@ void Game::start()
                         inGamePosition = FNAtF::Position::menu;
                         window.setMouseCursorVisible(true);
                         MGEndCutscene.reset();
+                        MGLocation.reset();
+                        MGCharacter.reset();
                     }
                     breakingCams.reset();
                     snowmanJS.reset();
@@ -436,7 +442,6 @@ void Game::start()
                     monitor.reset();
                     office.reset();
                     bg.reset();
-                    MGCharacter.reset();
                 }
                 break;
         }

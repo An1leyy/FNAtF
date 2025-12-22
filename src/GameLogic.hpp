@@ -376,6 +376,7 @@ namespace FNAtF
     class MinigameLocation
     {
         private:
+            std::reference_wrapper<MinigameEndCutscene> _MGEnd;
             Rooms _position;
             unsigned _night;
             sf::Sprite _sprite;
@@ -397,6 +398,15 @@ namespace FNAtF
             sf::Texture _snowman;
             sf::Texture _bunny;
             sf::Texture _bear;
+            sf::Sprite _keySprite;
+            sf::Texture _key;
+            bool _isKeyActive = false;
+            sf::Sprite _doorSprite;
+            sf::Texture _door;
+            bool _isDoorActive = false;
+            WaitTimer WT1;
+            bool _MG1End = false;
+            bool _isBlocked = false;
             std::vector<std::pair<std::string, std::string>> _paths =
             {
                 {"../data/textures/mgr1.png", "room1"},
@@ -413,6 +423,8 @@ namespace FNAtF
                 {"../data/textures/snowmansprite.png", "snowman"},
                 {"../data/textures/bunnysprite.png", "bunny"},
                 {"../data/textures/bearsprite.png", "bear"},
+                {"../data/textures/key.png", "key"},
+                {"../data/textures/door.png", "door"}
             };
             std::unordered_map<Rooms, std::vector<Collision>> _collisionsData =
             {
@@ -442,10 +454,20 @@ namespace FNAtF
                 Collision({1253, 372}, {1407, 1019})}},
                 {office, {Collision({1792, 780}, {2000, 1079}), Collision({1792, 0}, {2000, 299}), Collision({-100, -100}, {127, 299}),
                 Collision({-100, 780}, {127, 1079}), Collision({0, 0}, {1919, 59}), Collision({0, 1020}, {1919, 1079}),
-                Collision({640, 60}, {1279, 335})}}
+                Collision({640, 60}, {1279, 215})}}
             };
+            std::vector<Collision> _blockCollisions =
+            {
+                Collision({0, -100}, {1920, 0}),
+                Collision({-100, 0}, {0, 1080}),
+                Collision({1920, 0}, {2000, 1080}),
+                Collision({0, 1080}, {1920, 1100})
+            };
+            Collision _keyCollision{{640, 212}, {1279, 331}};
+            Collision _doorCollision{{1152, 0}, {1535, 59}};
+            Collision _doorOpenCollision{{1152, 0}, {1535, 109}};
         public:
-            MinigameLocation();
+            MinigameLocation(MinigameEndCutscene& MGEnd);
             MinigameLocation(const MinigameLocation&) = delete;
             MinigameLocation& operator=(const MinigameLocation&) = delete;
             void updateNight(unsigned night);
@@ -453,7 +475,10 @@ namespace FNAtF
             void left();
             void up();
             void down();
+            void block();
+            void unblock();
             void update(MinigameCharacter& character);
             void draw(sf::RenderTarget& target) const;
+            void reset();
     };
 }
