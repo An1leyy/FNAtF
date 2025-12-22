@@ -5,7 +5,7 @@ namespace FNAtF
 {
     constexpr float soundVolume = 0.1;
     constexpr unsigned menuBGMoveSpeed = 10;
-    constexpr unsigned hourLength = 1; //86
+    constexpr unsigned hourLength = 86; //86
     constexpr unsigned ventClosingTime = 40;
     constexpr unsigned recTickTime = 500;
     constexpr unsigned monitorAnimMoveSpeed = 25;
